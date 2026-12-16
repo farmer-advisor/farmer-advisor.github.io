@@ -1,0 +1,75 @@
+{
+  "$comment": "The six keys are stated by the reference server. Allowed status values beyond needs_input and refused, and all inner types, are our design.",
+  "type": "object",
+  "required": [
+    "status",
+    "summary",
+    "data",
+    "receiptId",
+    "missingInputs",
+    "warnings"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "status": {
+      "enum": [
+        "ok",
+        "partial",
+        "needs_input",
+        "refused",
+        "error"
+      ]
+    },
+    "summary": {
+      "type": "string"
+    },
+    "data": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "receiptId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "missingInputs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "field",
+          "message"
+        ],
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

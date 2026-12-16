@@ -1,0 +1,176 @@
+{
+  "$defs": {
+    "Depth": {
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "maximum": 2000,
+          "minimum": 0,
+          "title": "Value",
+          "type": "number"
+        },
+        "unit": {
+          "enum": [
+            "in",
+            "mm"
+          ],
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "value",
+        "unit"
+      ],
+      "title": "Depth",
+      "type": "object"
+    },
+    "IrrigationEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "irrigation",
+          "title": "Kind",
+          "type": "string"
+        },
+        "date": {
+          "format": "date",
+          "title": "Date",
+          "type": "string"
+        },
+        "depth": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Depth"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "durationHours": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 24,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Durationhours"
+        }
+      },
+      "required": [
+        "kind",
+        "date"
+      ],
+      "title": "IrrigationEvent",
+      "type": "object"
+    },
+    "RainEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "rain",
+          "title": "Kind",
+          "type": "string"
+        },
+        "date": {
+          "format": "date",
+          "title": "Date",
+          "type": "string"
+        },
+        "depth": {
+          "$ref": "#/$defs/Depth"
+        }
+      },
+      "required": [
+        "kind",
+        "date",
+        "depth"
+      ],
+      "title": "RainEvent",
+      "type": "object"
+    },
+    "SoilMoistureEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "soil_moisture",
+          "title": "Kind",
+          "type": "string"
+        },
+        "date": {
+          "format": "date",
+          "title": "Date",
+          "type": "string"
+        },
+        "vwcPct": {
+          "maximum": 70,
+          "minimum": 0,
+          "title": "Vwcpct",
+          "type": "number"
+        },
+        "depth": {
+          "$ref": "#/$defs/Depth"
+        }
+      },
+      "required": [
+        "kind",
+        "date",
+        "vwcPct",
+        "depth"
+      ],
+      "title": "SoilMoistureEvent",
+      "type": "object"
+    },
+    "WettedEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "wetted",
+          "title": "Kind",
+          "type": "string"
+        },
+        "date": {
+          "format": "date",
+          "title": "Date",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "date"
+      ],
+      "title": "WettedEvent",
+      "type": "object"
+    }
+  },
+  "discriminator": {
+    "mapping": {
+      "irrigation": "#/$defs/IrrigationEvent",
+      "rain": "#/$defs/RainEvent",
+      "soil_moisture": "#/$defs/SoilMoistureEvent",
+      "wetted": "#/$defs/WettedEvent"
+    },
+    "propertyName": "kind"
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/IrrigationEvent"
+    },
+    {
+      "$ref": "#/$defs/RainEvent"
+    },
+    {
+      "$ref": "#/$defs/SoilMoistureEvent"
+    },
+    {
+      "$ref": "#/$defs/WettedEvent"
+    }
+  ]
+}

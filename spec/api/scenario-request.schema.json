@@ -1,0 +1,602 @@
+{
+  "$defs": {
+    "AvailableWater": {
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Value",
+          "type": "number"
+        },
+        "unit": {
+          "const": "in/in",
+          "default": "in/in",
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "value"
+      ],
+      "title": "AvailableWater",
+      "type": "object"
+    },
+    "Depth": {
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "maximum": 2000,
+          "minimum": 0,
+          "title": "Value",
+          "type": "number"
+        },
+        "unit": {
+          "enum": [
+            "in",
+            "mm"
+          ],
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "value",
+        "unit"
+      ],
+      "title": "Depth",
+      "type": "object"
+    },
+    "FieldConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Name"
+        },
+        "location": {
+          "$ref": "#/$defs/Location"
+        },
+        "boundary": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Polygon"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "areaAcres": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 100000,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Areaacres"
+        },
+        "crop": {
+          "enum": [
+            "snap_bean",
+            "bell_pepper"
+          ],
+          "title": "Crop",
+          "type": "string"
+        },
+        "plantingDate": {
+          "format": "date",
+          "title": "Plantingdate",
+          "type": "string"
+        },
+        "expectedEndDate": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Expectedenddate"
+        },
+        "irrigation": {
+          "$ref": "#/$defs/Irrigation"
+        },
+        "soil": {
+          "$ref": "#/$defs/SoilOverride",
+          "default": {
+            "rootDepth": null,
+            "availableWater": null,
+            "shallowWaterTable": null
+          }
+        },
+        "weatherStationId": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Weatherstationid"
+        }
+      },
+      "required": [
+        "location",
+        "crop",
+        "plantingDate",
+        "irrigation"
+      ],
+      "title": "FieldConfig",
+      "type": "object"
+    },
+    "Irrigation": {
+      "additionalProperties": false,
+      "properties": {
+        "system": {
+          "enum": [
+            "drip",
+            "overhead_sprinkler",
+            "center_pivot",
+            "micro_sprinkler",
+            "seepage",
+            "other"
+          ],
+          "title": "System",
+          "type": "string"
+        },
+        "applicationRate": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Rate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "efficiencyPct": {
+          "anyOf": [
+            {
+              "maximum": 100,
+              "minimum": 30,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Efficiencypct"
+        },
+        "maxHoursPerDay": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 24,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Maxhoursperday"
+        },
+        "minEventMinutes": {
+          "anyOf": [
+            {
+              "maximum": 720,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mineventminutes"
+        },
+        "blockedWeekdays": {
+          "default": [],
+          "items": {
+            "maximum": 6,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "title": "Blockedweekdays",
+          "type": "array"
+        },
+        "mulch": {
+          "default": "none",
+          "enum": [
+            "none",
+            "plastic"
+          ],
+          "title": "Mulch",
+          "type": "string"
+        },
+        "wettedPct": {
+          "anyOf": [
+            {
+              "maximum": 100,
+              "minimum": 5,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Wettedpct"
+        }
+      },
+      "required": [
+        "system"
+      ],
+      "title": "Irrigation",
+      "type": "object"
+    },
+    "IrrigationEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "irrigation",
+          "title": "Kind",
+          "type": "string"
+        },
+        "date": {
+          "format": "date",
+          "title": "Date",
+          "type": "string"
+        },
+        "depth": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Depth"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "durationHours": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 24,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Durationhours"
+        }
+      },
+      "required": [
+        "kind",
+        "date"
+      ],
+      "title": "IrrigationEvent",
+      "type": "object"
+    },
+    "Location": {
+      "additionalProperties": false,
+      "properties": {
+        "lat": {
+          "maximum": 90,
+          "minimum": -90,
+          "title": "Lat",
+          "type": "number"
+        },
+        "lon": {
+          "maximum": 180,
+          "minimum": -180,
+          "title": "Lon",
+          "type": "number"
+        }
+      },
+      "required": [
+        "lat",
+        "lon"
+      ],
+      "title": "Location",
+      "type": "object"
+    },
+    "Options": {
+      "additionalProperties": false,
+      "properties": {
+        "horizonDays": {
+          "default": 7,
+          "maximum": 7,
+          "minimum": 3,
+          "title": "Horizondays",
+          "type": "integer"
+        },
+        "members": {
+          "default": 500,
+          "maximum": 2000,
+          "minimum": 100,
+          "title": "Members",
+          "type": "integer"
+        },
+        "seed": {
+          "default": 1,
+          "maximum": 2147483647,
+          "minimum": 0,
+          "title": "Seed",
+          "type": "integer"
+        }
+      },
+      "title": "Options",
+      "type": "object"
+    },
+    "Polygon": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "Polygon",
+          "default": "Polygon",
+          "title": "Type",
+          "type": "string"
+        },
+        "coordinates": {
+          "items": {
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            "type": "array"
+          },
+          "maxItems": 5,
+          "minItems": 1,
+          "title": "Coordinates",
+          "type": "array"
+        }
+      },
+      "required": [
+        "coordinates"
+      ],
+      "title": "Polygon",
+      "type": "object"
+    },
+    "RainEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "rain",
+          "title": "Kind",
+          "type": "string"
+        },
+        "date": {
+          "format": "date",
+          "title": "Date",
+          "type": "string"
+        },
+        "depth": {
+          "$ref": "#/$defs/Depth"
+        }
+      },
+      "required": [
+        "kind",
+        "date",
+        "depth"
+      ],
+      "title": "RainEvent",
+      "type": "object"
+    },
+    "Rate": {
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "exclusiveMinimum": 0,
+          "maximum": 200,
+          "title": "Value",
+          "type": "number"
+        },
+        "unit": {
+          "enum": [
+            "in/h",
+            "mm/h"
+          ],
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "value",
+        "unit"
+      ],
+      "title": "Rate",
+      "type": "object"
+    },
+    "SoilMoistureEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "soil_moisture",
+          "title": "Kind",
+          "type": "string"
+        },
+        "date": {
+          "format": "date",
+          "title": "Date",
+          "type": "string"
+        },
+        "vwcPct": {
+          "maximum": 70,
+          "minimum": 0,
+          "title": "Vwcpct",
+          "type": "number"
+        },
+        "depth": {
+          "$ref": "#/$defs/Depth"
+        }
+      },
+      "required": [
+        "kind",
+        "date",
+        "vwcPct",
+        "depth"
+      ],
+      "title": "SoilMoistureEvent",
+      "type": "object"
+    },
+    "SoilOverride": {
+      "additionalProperties": false,
+      "properties": {
+        "rootDepth": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Depth"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "availableWater": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AvailableWater"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "shallowWaterTable": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Shallowwatertable"
+        }
+      },
+      "title": "SoilOverride",
+      "type": "object"
+    },
+    "WettedEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "wetted",
+          "title": "Kind",
+          "type": "string"
+        },
+        "date": {
+          "format": "date",
+          "title": "Date",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "date"
+      ],
+      "title": "WettedEvent",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "config": {
+      "$ref": "#/$defs/FieldConfig"
+    },
+    "events": {
+      "default": [],
+      "items": {
+        "discriminator": {
+          "mapping": {
+            "irrigation": "#/$defs/IrrigationEvent",
+            "rain": "#/$defs/RainEvent",
+            "soil_moisture": "#/$defs/SoilMoistureEvent",
+            "wetted": "#/$defs/WettedEvent"
+          },
+          "propertyName": "kind"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/$defs/IrrigationEvent"
+          },
+          {
+            "$ref": "#/$defs/RainEvent"
+          },
+          {
+            "$ref": "#/$defs/SoilMoistureEvent"
+          },
+          {
+            "$ref": "#/$defs/WettedEvent"
+          }
+        ]
+      },
+      "maxItems": 200,
+      "title": "Events",
+      "type": "array"
+    },
+    "options": {
+      "$ref": "#/$defs/Options",
+      "default": {
+        "horizonDays": 7,
+        "members": 500,
+        "seed": 1
+      }
+    },
+    "scenarios": {
+      "items": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "maxItems": 6,
+      "minItems": 1,
+      "title": "Scenarios",
+      "type": "array"
+    }
+  },
+  "required": [
+    "config",
+    "scenarios"
+  ],
+  "title": "ScenarioRequest",
+  "type": "object"
+}

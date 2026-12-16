@@ -1,0 +1,182 @@
+{
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "const": "baseline"
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 60
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "days"
+      ],
+      "properties": {
+        "kind": {
+          "const": "delay"
+        },
+        "days": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 6
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 60
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "factor"
+      ],
+      "properties": {
+        "kind": {
+          "const": "scale_irrigation"
+        },
+        "factor": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 60
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "dayOffset",
+        "depth"
+      ],
+      "properties": {
+        "kind": {
+          "const": "rain_event"
+        },
+        "dayOffset": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 6
+        },
+        "depth": {
+          "type": "object",
+          "required": [
+            "value",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 2000
+            },
+            "unit": {
+              "enum": [
+                "in",
+                "mm"
+              ]
+            }
+          }
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 60
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "const": "no_forecast_rain"
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 60
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "system"
+      ],
+      "properties": {
+        "kind": {
+          "const": "change_system"
+        },
+        "system": {
+          "enum": [
+            "drip",
+            "overhead_sprinkler",
+            "center_pivot",
+            "micro_sprinkler",
+            "seepage",
+            "other"
+          ]
+        },
+        "applicationRate": {
+          "type": "object",
+          "required": [
+            "value",
+            "unit"
+          ],
+          "properties": {
+            "value": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 200
+            },
+            "unit": {
+              "enum": [
+                "in/h",
+                "mm/h"
+              ]
+            }
+          }
+        },
+        "efficiencyPct": {
+          "type": "number",
+          "minimum": 30,
+          "maximum": 100
+        },
+        "mulch": {
+          "enum": [
+            "none",
+            "plastic"
+          ]
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 60
+        }
+      }
+    }
+  ]
+}

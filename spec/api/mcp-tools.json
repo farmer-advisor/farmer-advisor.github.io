@@ -1,0 +1,87 @@
+[
+  {
+    "name": "get_sabal_capabilities",
+    "purpose": "Coverage, crops, systems, sources and limits",
+    "writes": false
+  },
+  {
+    "name": "search_location",
+    "purpose": "Up to five matching places",
+    "writes": false
+  },
+  {
+    "name": "get_field_environment",
+    "purpose": "Overview of soil, weather, wells and context",
+    "writes": false
+  },
+  {
+    "name": "get_field_soil_profile",
+    "purpose": "Soil for a point or boundary",
+    "writes": false
+  },
+  {
+    "name": "get_weather_conditions",
+    "purpose": "Stations, observations, forecast and alerts",
+    "writes": false
+  },
+  {
+    "name": "get_groundwater_context",
+    "purpose": "Nearby wells, change and trend",
+    "writes": false
+  },
+  {
+    "name": "get_reference_et",
+    "purpose": "Daily reference ET and forecast ET",
+    "writes": false
+  },
+  {
+    "name": "save_field_context",
+    "purpose": "Create or update a field setup, returns a private token",
+    "writes": true
+  },
+  {
+    "name": "log_field_record",
+    "purpose": "Store an event the grower confirmed",
+    "writes": true
+  },
+  {
+    "name": "generate_irrigation_advice",
+    "purpose": "Today's decision with plan and receipt",
+    "writes": false
+  },
+  {
+    "name": "simulate_soil_water",
+    "purpose": "Day-by-day water balance",
+    "writes": false
+  },
+  {
+    "name": "optimize_irrigation_schedule",
+    "purpose": "Multi-day plan and comparison with common schedules",
+    "writes": false
+  },
+  {
+    "name": "run_uncertainty_analysis",
+    "purpose": "Depletion range, stress share and main drivers",
+    "writes": false
+  },
+  {
+    "name": "compare_irrigation_scenarios",
+    "purpose": "What-if results on the same weather",
+    "writes": false
+  },
+  {
+    "name": "explain_scientific_result",
+    "purpose": "Methods, inputs and seal of a receipt",
+    "writes": false
+  },
+  {
+    "name": "get_validation_performance",
+    "purpose": "Forecast skill by site and lead time",
+    "writes": false
+  },
+  {
+    "name": "subscribe_freeze_alert",
+    "purpose": "Alert subscription after consent and confirmation",
+    "writes": true
+  }
+]

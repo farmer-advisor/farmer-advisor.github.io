@@ -1,0 +1,22 @@
+{
+  "layers": [
+    {"id": "soil-units", "name": "Soil map units (SSURGO)", "group": "Soil", "type": "raster", "minZoom": 12, "tileSize": 256, "defaultOpacity": 0.8,
+     "url": "https://sdmdataaccess.sc.egov.usda.gov/Spatial/SDM.wms?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=MapunitPoly&STYLES=&SRS=EPSG:3857&BBOX={bbox-epsg-3857}&WIDTH=256&HEIGHT=256&FORMAT=image/png&TRANSPARENT=true",
+     "attribution": "Soil Survey Staff, USDA NRCS, SSURGO", "caveat": "A survey unit can contain several soils."},
+    {"id": "basin-plans", "name": "Basin plans and springs focus areas", "group": "Regulatory", "type": "raster", "minZoom": 7, "tileSize": 256, "defaultOpacity": 0.55,
+     "url": "https://ca.dep.state.fl.us/arcgis/rest/services/OpenData/STATEWIDE_BMAP/MapServer/export?bbox={bbox-epsg-3857}&bboxSR=3857&imageSR=3857&size=256,256&format=png32&transparent=true&dpi=96&layers=show:0,1&f=image",
+     "attribution": "Florida Department of Environmental Protection", "caveat": "Context only, not a compliance decision."},
+    {"id": "outstanding-waters", "name": "Outstanding waters, springs and springsheds", "group": "Regulatory", "type": "raster", "minZoom": 7, "tileSize": 256, "defaultOpacity": 0.55,
+     "url": "https://ca.dep.state.fl.us/arcgis/rest/services/OpenData/OFW/MapServer/export?bbox={bbox-epsg-3857}&bboxSR=3857&imageSR=3857&size=256,256&format=png32&transparent=true&dpi=96&layers=show:0,1,2&f=image",
+     "attribution": "Florida Department of Environmental Protection", "caveat": "Context only, not a compliance decision."},
+    {"id": "impaired-waters", "name": "Impaired waters", "group": "Regulatory", "type": "raster", "minZoom": 6, "tileSize": 256, "defaultOpacity": 0.55,
+     "url": "https://ca.dep.state.fl.us/arcgis/rest/services/OpenData/IMPAIRED_WATERS/MapServer/export?bbox={bbox-epsg-3857}&bboxSR=3857&imageSR=3857&size=256,256&format=png32&transparent=true&dpi=96&layers=show:14&f=image",
+     "attribution": "Florida Department of Environmental Protection", "caveat": "Context only, not a compliance decision."},
+    {"id": "flood-zones", "name": "FEMA flood zones", "group": "Hazard", "type": "raster", "minZoom": 14, "tileSize": 256, "defaultOpacity": 0.55,
+     "url": "https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/export?bbox={bbox-epsg-3857}&bboxSR=3857&imageSR=3857&size=512,512&format=png32&transparent=true&dpi=96&layers=show:28&f=image",
+     "attribution": "FEMA National Flood Hazard Layer", "caveat": "A regulatory map, not a flood forecast. Request 512 px images: 256 px tiles come back blank at zoom 14."},
+    {"id": "drought", "name": "US Drought Monitor", "group": "Hazard", "type": "raster", "minZoom": 0, "tileSize": 256, "defaultOpacity": 0.5,
+     "url": "https://ndmcgeodata.unl.edu/cgi-bin/mapserv.exe?map=/ms4w/apps/usdm/map/usdm_current_wms.map&SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=usdm_current&STYLES=default&FORMAT=image/png&TRANSPARENT=true&CRS=EPSG:3857&WIDTH=256&HEIGHT=256&BBOX={bbox-epsg-3857}",
+     "attribution": "US Drought Monitor (NDMC, USDA, NOAA)", "caveat": "Weekly assessment."}
+  ]
+}

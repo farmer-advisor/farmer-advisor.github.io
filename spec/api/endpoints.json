@@ -1,0 +1,249 @@
+{
+  "conventions": {
+    "section": [
+      "status",
+      "data",
+      "warnings[]",
+      "provenance[]",
+      "generatedAt"
+    ],
+    "status": [
+      "ok",
+      "partial",
+      "no_data",
+      "out_of_coverage",
+      "error"
+    ],
+    "error": [
+      "error",
+      "message"
+    ],
+    "rateLimitPerMinute": {
+      "default": 120,
+      "modelRuns": 20
+    },
+    "adviceHeader": "x-sabal-request: 1 on the reference site; x-app-request: 1 in the starter"
+  },
+  "public": [
+    {
+      "method": "GET",
+      "path": "/api/geocode",
+      "params": {
+        "q": "string, 2 to 200 characters"
+      },
+      "data": [
+        "results[]: label, kind, lat, lon, county, source"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/explorer/location",
+      "params": {
+        "lat": "number, required",
+        "lon": "number, required"
+      },
+      "data": [
+        "inFlorida",
+        "county{name,fips}",
+        "place",
+        "timeZone"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/explorer/summary",
+      "params": {
+        "lat": "number, required",
+        "lon": "number, required"
+      },
+      "data": [
+        "headline",
+        "statements[]"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/explorer/soil",
+      "params": {
+        "lat": "number, required",
+        "lon": "number, required"
+      },
+      "data": [
+        "query",
+        "mapUnits[]",
+        "rootZone",
+        "statements[]"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/explorer/soil",
+      "body": {
+        "boundary": "GeoJSON Polygon, 1 to 5 rings, 4 to 500 points each"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/explorer/weather",
+      "params": {
+        "lat": "number, required",
+        "lon": "number, required",
+        "start": "date",
+        "end": "date",
+        "station": "3 digits"
+      },
+      "data": [
+        "stations[]",
+        "primaryStation",
+        "latest",
+        "period",
+        "daily[]",
+        "radarRain",
+        "totals",
+        "statements[]"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/explorer/forecast",
+      "params": {
+        "lat": "number, required",
+        "lon": "number, required"
+      },
+      "data": [
+        "issuedAt",
+        "office",
+        "days[]",
+        "hourly[]",
+        "alerts[]",
+        "statements[]"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/explorer/groundwater",
+      "params": {
+        "lat": "number, required",
+        "lon": "number, required",
+        "radiusKm": "1 to 50, default 15"
+      },
+      "data": [
+        "searchRadiusKm",
+        "wells[]",
+        "statements[]"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/explorer/context",
+      "params": {
+        "lat": "number, required",
+        "lon": "number, required"
+      },
+      "data": [
+        "location",
+        "bmap",
+        "springs",
+        "floodZone",
+        "drought",
+        "statements[]"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/explorer/climate",
+      "params": {
+        "lat": "number, required",
+        "lon": "number, required"
+      },
+      "data": [
+        "kind",
+        "source",
+        "annual[]",
+        "monthly[]",
+        "yearToDate",
+        "statements[]"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/advisor/check",
+      "body": {
+        "config": "partial setup",
+        "events": "0 to 200",
+        "fieldId": "optional"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/advisor/recommend",
+      "body": {
+        "config": "full setup",
+        "events": "0 to 200",
+        "options": "horizonDays 3 to 7, members 100 to 2000, seed"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/advisor/scenarios",
+      "body": {
+        "config": "full setup",
+        "scenarios": "1 to 6",
+        "options": "as above"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/receipts/{id}",
+      "params": {
+        "id": "rcpt_ followed by lowercase letters and digits"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/app-info"
+    },
+    {
+      "method": "GET",
+      "path": "/api/stations"
+    },
+    {
+      "method": "GET",
+      "path": "/api/stations.geojson"
+    },
+    {
+      "method": "GET",
+      "path": "/api/layers"
+    },
+    {
+      "method": "GET",
+      "path": "/api/checkplot/summary",
+      "data": [
+        "status",
+        "startedAt",
+        "forecastsIssued",
+        "forecastsVerified",
+        "sites[]",
+        "rows[]",
+        "note"
+      ]
+    }
+  ],
+  "privateInferred": [
+    "/api/auth/me",
+    "/api/auth/register",
+    "/api/auth/login",
+    "/api/auth/logout",
+    "/api/auth/export",
+    "/api/auth/account",
+    "/api/fields",
+    "/api/fields/{id}",
+    "/api/fields/{id}/events",
+    "/api/fields/{id}/events/{eventId}",
+    "/api/fields/{id}/chat-token",
+    "/api/fields/claim",
+    "/api/chat/conversations",
+    "/api/chat/conversations/{id}/messages",
+    "/api/chat/conversations/{id}/turns/{turnId}"
+  ]
+}

@@ -1,0 +1,23 @@
+/* Original starter theme. Change these values to apply your own brand. */
+:root {
+  --font-display: ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, sans-serif;
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, Menlo, Consolas, monospace;
+  --bg: #f4f7fa; --surface: #ffffff; --surface-2: #e8eef4;
+  --text: #12263a; --text-2: #42566a; --text-3: #5d7084;
+  --border: #cfdae5; --border-strong: #71859a;
+  --primary: #0a5a8a; --on-primary: #ffffff; --primary-soft: #dcebf5;
+  --notice: #8a4b00; --notice-soft: #fdf0dc;
+  --rain: #2f74c0; --irrigation: #0f8f8c; --et: #c2620d; --model: #5b4bb5; --soil: #8a6242; --stress: #bf2a3c; --reference: #71859a;
+  --r: 6px; --gap: 16px; --header: 60px;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --bg: #0c1622; --surface: #142233; --surface-2: #1d2f44;
+  --text: #e9f0f7; --text-2: #b7c6d5; --text-3: #94a7ba;
+  --border: #2a3f57; --border-strong: #6d849b;
+  --primary: #7cc4ee; --on-primary: #08202f; --primary-soft: #17364c;
+  --notice: #f0b866; --notice-soft: #33270f;
+  --rain: #6aa7ea; --irrigation: #3cbab6; --et: #f0974a; --model: #a99cf2; --soil: #c69a75; --stress: #f2808d; --reference: #8ba0b5;
+  color-scheme: dark;
+}

@@ -1,0 +1,100 @@
+{
+  "note": "Measured on the reference site on 2026-12-15, for study. The starter uses its own palette in web/src/styles/tokens.css.",
+  "fonts": {
+    "display": "Fraunces Variable",
+    "body": "IBM Plex Sans",
+    "mono": "IBM Plex Mono"
+  },
+  "light": {
+    "bg": "#f3efe5",
+    "surface": "#fbf9f3",
+    "surface2": "#eee9dc",
+    "surface3": "#e3dccb",
+    "text": "#14261d",
+    "text2": "#3d4d43",
+    "text3": "#59665d",
+    "border": "#d9d1bf",
+    "borderStrong": "#877f6c",
+    "divider": "#e6dfd0",
+    "primary": "#1f5a40",
+    "primaryHover": "#15412e",
+    "primarySoft": "#dfeae2",
+    "accent": "#b8741f",
+    "accentSoft": "#f5e8d2",
+    "water": "#2a66a8",
+    "et": "#b8650f",
+    "stress": "#b42318",
+    "soil": "#8b5e3c",
+    "notice": "#875800",
+    "focus": "#2a66a8",
+    "chartRain": "#2a66a8",
+    "chartIrrigation": "#1f9494",
+    "chartModel": "#1f5a40",
+    "chartReference": "#59665d"
+  },
+  "dark": {
+    "bg": "#0d1611",
+    "surface": "#131e18",
+    "surface2": "#19261f",
+    "surface3": "#203027",
+    "text": "#ece6d8",
+    "text2": "#bcc2b6",
+    "text3": "#959e93",
+    "border": "#25332b",
+    "borderStrong": "#5f6d64",
+    "divider": "#1d2a23",
+    "primary": "#86c9a0",
+    "primaryHover": "#a3d9b8",
+    "primarySoft": "#14281d",
+    "accent": "#e0a352",
+    "accentSoft": "#2c2214",
+    "water": "#6fa8ec",
+    "et": "#e39a4f",
+    "stress": "#f07b6e",
+    "soil": "#c99a72",
+    "notice": "#e3b341",
+    "focus": "#8cc0ff",
+    "chartRain": "#5b86d8",
+    "chartIrrigation": "#26a3a3",
+    "chartModel": "#86c9a0",
+    "chartReference": "#959e93"
+  },
+  "radiusPx": [
+    4,
+    7,
+    10,
+    999
+  ],
+  "spacePx": [
+    4,
+    8,
+    12,
+    16,
+    24,
+    32,
+    48,
+    64
+  ],
+  "headerHeightPx": 56,
+  "contentMaxPx": 1200,
+  "easing": "cubic-bezier(.2, 0, 0, 1)",
+  "breakpointsPx": {
+    "maxWidth": [
+      479,
+      599,
+      699,
+      899,
+      999,
+      1099
+    ],
+    "minWidth": [
+      1100
+    ]
+  },
+  "otherMedia": [
+    "prefers-color-scheme: dark",
+    "prefers-reduced-motion: reduce",
+    "forced-colors: active",
+    "print"
+  ]
+}

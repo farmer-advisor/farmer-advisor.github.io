@@ -1,0 +1,720 @@
+[
+  {
+    "id": "01-app-shell",
+    "title": "App shell",
+    "route": "All pages",
+    "evidence": "Seen live",
+    "starterStatus": "Built",
+    "purpose": "Shared frame: navigation, unit system, theme and footer.",
+    "interface": [
+      "Sticky 56 px header: logo, five links (Explorer, Irrigation Advisor, Fields, Methods, API)",
+      "US or Metric switch, theme button, account link",
+      "Mobile menu with the same links and controls",
+      "Footer with disclaimer, links and build number",
+      "Skip-to-content link"
+    ],
+    "behaviour": [
+      "Active link has a 2 px accent underline",
+      "Theme cycles through light, dark and system",
+      "Units and theme persist in the browser (`units`, `theme`)",
+      "Switching units converts display only; stored values stay metric",
+      "Page-level error screen with reload"
+    ],
+    "api": [
+      "GET /api/app-info"
+    ],
+    "components": [
+      "layout/AppShell",
+      "common/Segmented"
+    ],
+    "acceptance": [
+      "Reload keeps units and theme",
+      "All controls work by keyboard"
+    ]
+  },
+  {
+    "id": "02-home",
+    "title": "Home",
+    "route": "/",
+    "evidence": "Seen live",
+    "starterStatus": "Built",
+    "purpose": "Explain the product and send visitors to one of the two tools.",
+    "interface": [
+      "Headline, one-sentence description and search box",
+      "Example field link and setup link",
+      "Region map drawn as SVG with latitude lines and station dots",
+      "Four-part sky, crop, root zone and groundwater cross-section",
+      "Two tool links",
+      "Sample receipt",
+      "Four stated limits",
+      "Public data credits"
+    ],
+    "behaviour": [
+      "Choosing a search result opens the Explorer at that point",
+      "Station dots fade in; motion stops when reduced motion is requested"
+    ],
+    "api": [
+      "GET /api/geocode",
+      "GET /api/stations"
+    ],
+    "components": [
+      "pages/Home",
+      "search/LocationSearch"
+    ],
+    "acceptance": [
+      "Search result opens /explore with lat and lon"
+    ]
+  },
+  {
+    "id": "03-location-search",
+    "title": "Location search",
+    "route": "Home, Explorer, Advisor",
+    "evidence": "Seen live",
+    "starterStatus": "Built",
+    "purpose": "Find a place, address or ZIP code.",
+    "interface": [
+      "Search input with icon and clear button",
+      "Suggestion list",
+      "Messages for no match and service failure"
+    ],
+    "behaviour": [
+      "Starts at 2 characters, maximum 200",
+      "Result carries label, kind, lat, lon, county and source",
+      "Combobox pattern: arrow keys, Enter, Escape",
+      "Cancel the previous request when the text changes"
+    ],
+    "api": [
+      "GET /api/geocode?q="
+    ],
+    "components": [
+      "search/LocationSearch"
+    ],
+    "acceptance": [
+      "A slow old response never replaces a newer one"
+    ]
+  },
+  {
+    "id": "04-explorer-map",
+    "title": "Explorer map",
+    "route": "/explore",
+    "evidence": "Seen live",
+    "starterStatus": "Built, without saved-location markers",
+    "purpose": "Choose a point or draw a field.",
+    "interface": [
+      "Full-height map beside a detail panel; stacked below 900 px",
+      "Zoom, layers, satellite, draw boundary, my location, map centre",
+      "Pin for the chosen point, station markers, well markers",
+      "Scale bar, attribution and active-layer legend"
+    ],
+    "behaviour": [
+      "Click or tap selects a point",
+      "Keyboard: arrows pan, plus and minus zoom, Enter selects the centre",
+      "Point and open tab live in the URL: lat, lon, tab",
+      "A drawn boundary replaces point soil with area-weighted soil",
+      "Rejects points outside the region and boundaries larger than one field",
+      "Handles denied or failed geolocation",
+      "Falls back to imagery when the street map fails"
+    ],
+    "api": [
+      "GET /api/explorer/location",
+      "POST /api/explorer/soil"
+    ],
+    "components": [
+      "map/MapView",
+      "pages/Explorer"
+    ],
+    "acceptance": [
+      "Opening a copied URL restores point and tab",
+      "Map click works with every layer visible"
+    ]
+  },
+  {
+    "id": "05-map-layers",
+    "title": "Map layers",
+    "route": "/explore",
+    "evidence": "Seen live",
+    "starterStatus": "Built",
+    "purpose": "Show agency map layers above the base map.",
+    "interface": [
+      "Panel grouped by Basemap, Points, Soil, Weather, Regulatory and Hazard",
+      "Checkbox, opacity slider, description, caveat and source per layer",
+      "Drought legend D0 to D4"
+    ],
+    "behaviour": [
+      "Layers load only from their minimum zoom",
+      "Shows a warning if tiles fail",
+      "Definitions come from the server, see ../api/map-layers.json"
+    ],
+    "api": [
+      "GET /api/layers",
+      "GET /api/stations.geojson"
+    ],
+    "components": [
+      "map/LayerPanel",
+      "map/MapView"
+    ],
+    "acceptance": [
+      "Each visible layer shows its credit"
+    ]
+  },
+  {
+    "id": "06-explorer-summary",
+    "title": "Explorer: Summary tab",
+    "route": "/explore?tab=summary",
+    "evidence": "Seen live",
+    "starterStatus": "Built",
+    "purpose": "Answer the main questions about a point at a glance.",
+    "interface": [
+      "Place name, coordinates, save, copy, ask and export buttons",
+      "Cards: dominant soil, root-zone water, 30-day rain, 30-day ET, 7-day rain, drought, rain against normal, nearest well",
+      "Small bar or line chart in rain, ET, forecast and drought cards"
+    ],
+    "behaviour": [
+      "Each card opens its tab",
+      "Each card shows its kind of number",
+      "Cards appear as their section loads; one failure does not block others"
+    ],
+    "api": [
+      "GET /api/explorer/summary and all section endpoints"
+    ],
+    "components": [
+      "explorer/SummaryTab",
+      "common/StatCard",
+      "common/KindBadge"
+    ],
+    "acceptance": [
+      "A failed provider leaves the other cards usable"
+    ]
+  },
+  {
+    "id": "07-explorer-soil",
+    "title": "Explorer: Soil tab",
+    "route": "/explore?tab=soil",
+    "evidence": "Seen live",
+    "starterStatus": "Built for points; boundary averaging is not built",
+    "purpose": "Show the mapped soil and how much water it holds.",
+    "interface": [
+      "Map unit: symbol, name, survey area and version",
+      "Facts: drainage class, hydrologic group, storage 0 to 100 cm, shallowest water table, flooding",
+      "Component table: name, share, drainage, group, slope, profile button",
+      "Horizon drawing with depth scale, texture colours, bedrock hatch and root-zone line",
+      "Horizon table: depths, texture, sand, silt, clay, organic matter, pH, bulk density, Ksat, available water",
+      "Root-zone water with low, representative and high values"
+    ],
+    "behaviour": [
+      "Choosing another component redraws the profile",
+      "Root zone stops at a restrictive layer",
+      "With a boundary, map units are listed by area share",
+      "Missing values show n/a"
+    ],
+    "api": [
+      "GET /api/explorer/soil",
+      "POST /api/explorer/soil"
+    ],
+    "components": [
+      "explorer/SoilTab",
+      "explorer/HorizonProfile"
+    ],
+    "acceptance": [
+      "Null horizons such as bedrock never show as zero"
+    ]
+  },
+  {
+    "id": "08-explorer-weather",
+    "title": "Explorer: Weather tab",
+    "route": "/explore?tab=weather",
+    "evidence": "Seen live",
+    "starterStatus": "Built, without custom period and station choice",
+    "purpose": "Compare recent rain with crop water demand.",
+    "interface": [
+      "Period: 7, 30, 90 days or custom",
+      "Station menu with distance and good, fair or poor match",
+      "Latest observation: temperature, humidity, wind, solar, rain today, soil temperature",
+      "Totals: gauge rain, radar rain, two ET methods, days with data",
+      "Charts: daily rain, high and low temperature, daily ET, cumulative rain against ET",
+      "Daily table and nearby station list"
+    ],
+    "behaviour": [
+      "Period limit is 366 days and cannot end in the future",
+      "Missing days are gaps, never zero",
+      "Gauge rain belongs to the station; radar rain belongs to the point",
+      "Each chart has a table view, notes and downloads"
+    ],
+    "api": [
+      "GET /api/explorer/weather?start=&end=&station="
+    ],
+    "components": [
+      "explorer/WeatherTab",
+      "charts/ChartCard"
+    ],
+    "acceptance": [
+      "Totals state how many days had data"
+    ]
+  },
+  {
+    "id": "09-forecast",
+    "title": "Forecast and alerts",
+    "route": "/explore?tab=weather",
+    "evidence": "Seen live",
+    "starterStatus": "Built",
+    "purpose": "Show the week ahead.",
+    "interface": [
+      "Seven day cards: high, low, rain chance, expected rain, forecast ET",
+      "Active weather alerts or a clear message",
+      "Forecast office and issue time"
+    ],
+    "behaviour": [
+      "Response also includes hourly temperature and humidity",
+      "Temperature, rain and ET follow the unit switch"
+    ],
+    "api": [
+      "GET /api/explorer/forecast"
+    ],
+    "components": [
+      "explorer/ForecastStrip"
+    ],
+    "acceptance": [
+      "Issue time is always visible"
+    ]
+  },
+  {
+    "id": "10-groundwater",
+    "title": "Explorer: Groundwater tab",
+    "route": "/explore?tab=groundwater",
+    "evidence": "Seen live",
+    "starterStatus": "Built, without monthly medians",
+    "purpose": "Give regional groundwater context.",
+    "interface": [
+      "Radius: 10, 25 or 50 km",
+      "Warning that a well is not the field's water table",
+      "Well cards: name, distance, aquifer, depth, latest level, 30-day change, long-term trend",
+      "Two-year depth chart with monthly median"
+    ],
+    "behaviour": [
+      "Depth axis is inverted",
+      "API default radius is 15 km; the interface starts at 25 km",
+      "Trend: Theil-Sen slope of annual medians with a Mann-Kendall p value",
+      "Recent readings are marked provisional"
+    ],
+    "api": [
+      "GET /api/explorer/groundwater?radiusKm="
+    ],
+    "components": [
+      "explorer/GroundwaterTab"
+    ],
+    "acceptance": [
+      "Gaps in the record stay as gaps"
+    ]
+  },
+  {
+    "id": "11-context",
+    "title": "Explorer: Context tab",
+    "route": "/explore?tab=context",
+    "evidence": "Seen live",
+    "starterStatus": "Built",
+    "purpose": "Show rules and hazards that apply at the point.",
+    "interface": [
+      "Basin plan, springs protection and flood zone cards",
+      "Drought bars: none, D0 to D4",
+      "Weekly history of D1 or worse"
+    ],
+    "behaviour": [
+      "Drought categories are cumulative",
+      "Wording gives context, never a compliance decision"
+    ],
+    "api": [
+      "GET /api/explorer/context"
+    ],
+    "components": [
+      "explorer/ContextTab"
+    ],
+    "acceptance": [
+      "Drought map date is visible"
+    ]
+  },
+  {
+    "id": "12-climate",
+    "title": "Explorer: Climate tab",
+    "route": "/explore?tab=climate",
+    "evidence": "Seen live",
+    "starterStatus": "Built, without annual totals",
+    "purpose": "Compare this year's rain with normal.",
+    "interface": [
+      "Year to date, normal to date, percent of normal",
+      "Monthly chart: this year, last year, normal",
+      "Annual chart with partial years marked"
+    ],
+    "behaviour": [
+      "Normal period is 1991 to 2020",
+      "Future months are blank"
+    ],
+    "api": [
+      "GET /api/explorer/climate"
+    ],
+    "components": [
+      "explorer/ClimateTab"
+    ],
+    "acceptance": [
+      "A partial year is never drawn as complete"
+    ]
+  },
+  {
+    "id": "13-sources",
+    "title": "Explorer: Sources tab",
+    "route": "/explore?tab=sources",
+    "evidence": "Seen live",
+    "starterStatus": "Built",
+    "purpose": "List every retrieval behind the panel.",
+    "interface": [
+      "Grouped by section: dataset, URL, retrieval time, cache age, period, licence, attribution, hash, notes"
+    ],
+    "behaviour": [
+      "Notes record unit conversions and known caveats",
+      "Links open in a new tab"
+    ],
+    "api": [
+      "provenance in every section response"
+    ],
+    "components": [
+      "explorer/SourcesTab"
+    ],
+    "acceptance": [
+      "Every section contributes at least one source"
+    ]
+  },
+  {
+    "id": "14-export",
+    "title": "Export and print",
+    "route": "/explore",
+    "evidence": "Seen live",
+    "starterStatus": "JSON, weather CSV, forecast CSV and print built",
+    "purpose": "Let users keep the data.",
+    "interface": [
+      "Menu: full report JSON; CSV for daily weather, forecast, each well and climate; print report",
+      "Horizon CSV on the Soil tab"
+    ],
+    "behaviour": [
+      "Print hides controls and uses a white theme",
+      "CSV headers include units"
+    ],
+    "api": [],
+    "components": [
+      "explorer/ExportMenu",
+      "lib/export"
+    ],
+    "acceptance": [
+      "CSV cells with commas or quotes open correctly"
+    ]
+  },
+  {
+    "id": "15-advisor-setup",
+    "title": "Advisor: five-step setup",
+    "route": "/advisor",
+    "evidence": "Step 1 seen live; steps 2 to 5 inferred",
+    "starterStatus": "Built, without map, boundary, station choice and wetted percent",
+    "purpose": "Collect what the water balance needs.",
+    "interface": [
+      "Step 1: point or boundary, name, area (acres or ha), station, water table, measured available water, root depth",
+      "Step 2: crop, planting date, expected end date",
+      "Step 3: system, rate, efficiency, hours per day, shortest event, blocked weekdays, mulch, wetted percent",
+      "Step 4: field records",
+      "Step 5: review with edit links and missing inputs",
+      "Side panel: station and soil found for the point"
+    ],
+    "behaviour": [
+      "Draft persists in the browser; Start over clears it",
+      "Limits: efficiency 30 to 100, hours above 0 to 24, shortest event 0 to 720 minutes, wetted 5 to 100",
+      "Unsupported systems are explained before the last step"
+    ],
+    "api": [
+      "GET /api/app-info",
+      "POST /api/advisor/check"
+    ],
+    "components": [
+      "advisor/SetupWizard",
+      "advisor/RecordsEditor"
+    ],
+    "acceptance": [
+      "Reload keeps the draft",
+      "Errors sit next to their field"
+    ]
+  },
+  {
+    "id": "16-advisor-result",
+    "title": "Advisor: daily decision",
+    "route": "/advisor",
+    "evidence": "Inferred from interface labels and the API schema",
+    "starterStatus": "Built, without schedule comparison",
+    "purpose": "Say what to do today and why.",
+    "interface": [
+      "Decision: irrigate, skip or monitor, with depth and run time",
+      "Scope badge: operational or experimental",
+      "Root-zone gauge with stress threshold",
+      "Next 3 days of crop use and rain; next irrigation date",
+      "7-day schedule with blocked days",
+      "14-day depletion chart with 10th to 90th percentile range",
+      "Daily share of scenarios with stress",
+      "Which input matters most",
+      "Comparison with fixed-interval, threshold and checkbook schedules"
+    ],
+    "behaviour": [
+      "Valid for today only",
+      "Ranges are labelled as not calibrated",
+      "Three outcomes: ok, needs_input, refused",
+      "Recompute, edit setup, save field, log record, open receipt"
+    ],
+    "api": [
+      "POST /api/advisor/recommend"
+    ],
+    "components": [
+      "advisor/DecisionCard",
+      "advisor/RootZoneGauge",
+      "advisor/ResultView"
+    ],
+    "acceptance": [
+      "No rate means no run time, with an explanation",
+      "Unknown starting water never gives a decision"
+    ]
+  },
+  {
+    "id": "17-what-if",
+    "title": "Advisor: what-if scenarios",
+    "route": "/advisor",
+    "evidence": "Inferred from interface labels and the API schema",
+    "starterStatus": "Built, with three preset scenarios",
+    "purpose": "Compare one change with today's plan.",
+    "interface": [
+      "Delay 1 to 6 days",
+      "Apply less: factor 0 to 2",
+      "Heavy rain on day 0 to 6",
+      "Ignore forecast rain",
+      "Switch system"
+    ],
+    "behaviour": [
+      "Up to 6 scenarios",
+      "All use the same simulated weather",
+      "Reports water applied and saved, stress days, lowest Ks and drainage",
+      "Never reports yield"
+    ],
+    "api": [
+      "POST /api/advisor/scenarios"
+    ],
+    "components": [
+      "advisor/ScenarioPanel"
+    ],
+    "acceptance": [
+      "A scenario equal to the baseline gives identical results"
+    ]
+  },
+  {
+    "id": "18-field-records",
+    "title": "Field records",
+    "route": "/advisor and /fields",
+    "evidence": "Inferred from interface labels and the API schema",
+    "starterStatus": "Built in the setup",
+    "purpose": "Keep the water balance tied to what happened.",
+    "interface": [
+      "Irrigation: date with depth or run time",
+      "Rain gauge: date and depth",
+      "Soil moisture: date, volumetric percent 0 to 70, sensor depth",
+      "Thoroughly wet: date only"
+    ],
+    "behaviour": [
+      "Only confirmed events, never planned ones",
+      "Up to 200 per request",
+      "Run time needs a system rate",
+      "Saved records show their origin: user, chat or sensor"
+    ],
+    "api": [
+      "POST and DELETE /api/fields/{id}/events"
+    ],
+    "components": [
+      "advisor/RecordsEditor"
+    ],
+    "acceptance": [
+      "Adding a record updates the decision"
+    ]
+  },
+  {
+    "id": "19-accounts-fields",
+    "title": "Accounts and saved fields",
+    "route": "/fields",
+    "evidence": "Sign-in page seen live; the rest inferred",
+    "starterStatus": "Specification only",
+    "purpose": "Keep field setups and records between visits.",
+    "interface": [
+      "Sign in and create account with email and password (10 characters or more)",
+      "Field list, add field, open, edit, delete",
+      "Claim a field that was set up in the chat",
+      "Export my data, sign out, delete account"
+    ],
+    "behaviour": [
+      "The site states that it stores a password hash, not the password",
+      "Deleting the account removes fields and records"
+    ],
+    "api": [
+      "/api/auth/register, login, logout, me, export, account",
+      "/api/fields, /api/fields/{id}, /events, /claim, /chat-token"
+    ],
+    "components": [
+      "pages/Fields (placeholder)"
+    ],
+    "acceptance": [
+      "One user can never read another user's field",
+      "Use a maintained authentication library"
+    ]
+  },
+  {
+    "id": "20-receipts",
+    "title": "Receipts",
+    "route": "/receipts/{id}",
+    "evidence": "Inferred from interface labels and the API schema",
+    "starterStatus": "Built, in-memory storage",
+    "purpose": "Let anyone check how a result was made.",
+    "interface": [
+      "Inputs, result, sources with retrieval times, methods, engine version, hash",
+      "Copy link, raw JSON"
+    ],
+    "behaviour": [
+      "SHA-256 over canonical JSON",
+      "A mismatch shows a strong warning",
+      "Receipts of saved fields open only for the owner"
+    ],
+    "api": [
+      "GET /api/receipts/{id}"
+    ],
+    "components": [
+      "pages/Receipt"
+    ],
+    "acceptance": [
+      "Changing any stored value fails the check"
+    ]
+  },
+  {
+    "id": "21-methods-checkplot",
+    "title": "Methods and forecast checking",
+    "route": "/methods",
+    "evidence": "Seen live",
+    "starterStatus": "Short methods page built; forecast checking is specification only",
+    "purpose": "Explain the science and report accuracy.",
+    "interface": [
+      "Number kinds, models with citations, sources, limits, privacy",
+      "Skill table: site, lead 1 to 7 days, n, MAE, RMSE, bias, skill against persistence, period"
+    ],
+    "behaviour": [
+      "Checks soil water (0 to 30 cm, m3/m3) against public sensors",
+      "Shows n/a below 30 verified forecasts",
+      "Reference sites are grass, not irrigated fields"
+    ],
+    "api": [
+      "GET /api/checkplot/summary"
+    ],
+    "components": [
+      "pages/Methods"
+    ],
+    "acceptance": [
+      "Skill = 1 - error / persistence error; negative means worse than persistence"
+    ]
+  },
+  {
+    "id": "22-web-api-page",
+    "title": "Developer API page",
+    "route": "/web-api",
+    "evidence": "Seen live",
+    "starterStatus": "Specification only; FastAPI serves its own page at /docs",
+    "purpose": "Document the public API.",
+    "interface": [
+      "Example request and response",
+      "Endpoints generated from the OpenAPI file, each with a live request form",
+      "Agent setup, rate limits, error format, terms"
+    ],
+    "behaviour": [
+      "120 requests a minute; 20 for model runs",
+      "Errors are {error, message}"
+    ],
+    "api": [
+      "GET /api/openapi.json"
+    ],
+    "components": [],
+    "acceptance": [
+      "The list always matches the running server"
+    ]
+  },
+  {
+    "id": "23-mcp",
+    "title": "Agent tools (MCP)",
+    "route": "/mcp",
+    "evidence": "Seen live",
+    "starterStatus": "Specification only",
+    "purpose": "Give AI agents the same functions as the website.",
+    "interface": [
+      "17 tools, listed in ../api/mcp-tools.json"
+    ],
+    "behaviour": [
+      "Stateless HTTP, POST only",
+      "Listing is open; running a tool needs a bearer token",
+      "Fields saved without an account expire 30 days after last use"
+    ],
+    "api": [
+      "POST /mcp"
+    ],
+    "components": [],
+    "acceptance": [
+      "Tool results match the web API for the same input"
+    ]
+  },
+  {
+    "id": "24-chat",
+    "title": "AI chat",
+    "route": "All pages",
+    "evidence": "Panel seen live; no message was sent",
+    "starterStatus": "Panel built; no model connected",
+    "purpose": "Answer questions using the same tools.",
+    "interface": [
+      "Floating button and side panel",
+      "Suggested questions, progress steps, charts inside answers",
+      "New chat, close, retry, disclaimer"
+    ],
+    "behaviour": [
+      "Conversation survives page changes",
+      "Shows which tool is running",
+      "Asks before saving records or contacts",
+      "Numbers come from tools, not from the model"
+    ],
+    "api": [
+      "POST /api/chat/conversations",
+      "POST /api/chat/conversations/{id}/messages",
+      "GET /api/chat/conversations/{id}/turns/{turn}"
+    ],
+    "components": [
+      "chat/ChatPanel"
+    ],
+    "acceptance": [
+      "An interrupted answer can be retried"
+    ]
+  },
+  {
+    "id": "25-freeze-alerts",
+    "title": "Freeze alerts",
+    "route": "Through chat",
+    "evidence": "Read from the published tool description",
+    "starterStatus": "Specification only",
+    "purpose": "Warn growers about cold nights.",
+    "interface": [
+      "Text or email for one point until April 30"
+    ],
+    "behaviour": [
+      "Triggers: forecast low of 34 F or lower in the next 3 mornings, or an official frost or freeze notice",
+      "One follow-up if the threat grows",
+      "Needs explicit consent and a confirmed contact",
+      "The site currently runs this in test mode"
+    ],
+    "api": [
+      "MCP tool subscribe_freeze_alert"
+    ],
+    "components": [],
+    "acceptance": [
+      "Every message has a way to stop"
+    ]
+  }
+]
