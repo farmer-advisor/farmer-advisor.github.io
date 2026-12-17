@@ -177,9 +177,40 @@ def context(lat: float = Lat, lon: float = Lon):
     return section(lat, lon, build)
 
 
+def _eu_climate(lat: float, lon: float) -> Optional[dict]:
+    """ERA5-Land monthly precipitation when the European sources are switched on (FIELD_EU=1)."""
+    src = datasource.current()
+    if not getattr(src, "eu", False):
+        return None
+    try:
+        c = src.climate(lat, lon, today())
+    except Exception as exc:  # any provider failure falls back to the sample section below
+        log.warning("ERA5-Land climate failed, using sample normals: %s", exc)
+        return None
+    month = today().month
+    monthly = [{"month": i + 1, "normalMm": c["normal"][i], "thisYearMm": c["thisYear"][i],
+                "lastYearMm": c["lastYear"][i]} for i in range(12)]
+    this = sum(m["thisYearMm"] or 0 for m in monthly[: month - 1])
+    norm = sum(c["normal"][: month - 1])
+    data = {"kind": "modelled", "monthly": monthly, "yearToDate": {
+        "thisYearMm": round(this, 1), "normalMm": round(norm, 1), "pctOfNormal": round(100 * this / norm) if norm else None},
+        "statements": [statement("clim-1", "Precipitation is compared with the 1991-2020 ERA5-Land normal for this "
+                                 "0.1 degree grid cell.", "estimated", "ERA5-Land reanalysis")]}
+    return {"data": data, "warnings": [{"code": "reanalysis", "message":
+                                        "Reanalysis, not a station record; FMI normals are better where a station is near."}],
+            "provenance": [{"source": "era5land", "dataset": "ERA5-Land 1991-2020 and recent years",
+                            "url": "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries",
+                            "license": "CC-BY 4.0", "attribution": "Contains modified Copernicus Climate Change "
+                            "Service information", "retrievedAt": datetime.now(timezone.utc).isoformat(),
+                            "cache": {"hit": False, "ageSeconds": 0}, "notes": []}]}
+
+
 @router.get("/api/explorer/climate")
 def climate(lat: float = Lat, lon: float = Lon):
     def build():
+        eu = _eu_climate(lat, lon)
+        if eu:
+            return eu
         # Shape of a southern Finnish 1991-2020 normal; real values come from FMI's climate normals.
         normal = [55, 40, 37, 33, 38, 66, 77, 80, 60, 74, 68, 59]
         month = today().month

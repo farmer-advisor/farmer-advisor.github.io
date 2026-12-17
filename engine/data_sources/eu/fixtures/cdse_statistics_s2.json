@@ -1,0 +1,10 @@
+{"data": [
+ {"interval": {"from": "2026-06-10T00:00:00Z", "to": "2026-06-11T00:00:00Z"},
+  "outputs": {"ndvi": {"bands": {"B0": {"stats": {"min": 0.41, "max": 0.83, "mean": 0.712, "stDev": 0.05, "sampleCount": 400, "noDataCount": 20}}}},
+              "ndmi": {"bands": {"B0": {"stats": {"min": 0.05, "max": 0.41, "mean": 0.284, "stDev": 0.04, "sampleCount": 400, "noDataCount": 20}}}}}},
+ {"interval": {"from": "2026-06-12T00:00:00Z", "to": "2026-06-13T00:00:00Z"},
+  "outputs": {"ndvi": {"bands": {"B0": {"stats": {"min": "NaN", "max": "NaN", "mean": "NaN", "stDev": "NaN", "sampleCount": 400, "noDataCount": 400}}}},
+              "ndmi": {"bands": {"B0": {"stats": {"min": "NaN", "max": "NaN", "mean": "NaN", "stDev": "NaN", "sampleCount": 400, "noDataCount": 400}}}}}},
+ {"interval": {"from": "2026-06-15T00:00:00Z", "to": "2026-06-16T00:00:00Z"},
+  "error": {"type": "EXECUTION_ERROR", "message": "sample"}}
+], "status": "OK"}

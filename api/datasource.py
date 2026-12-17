@@ -4,6 +4,9 @@ FIELD_DATA=sample (default)  synthetic Finnish data, works offline
 FIELD_DATA=live              FMI weather and forecast, MML place search (with MML_API_KEY),
                              GTK soil map; sections without a live adapter yet fall back to sample
                              data and say so in a warning
+FIELD_EU=1 (with live)       add the European sources as fallbacks and gap fillers: ERA5-Land
+                             history (needs CDSAPI_KEY), ECMWF open-data forecast (needs eccodes),
+                             SoilGrids soil, and ERA5-Land climate normals. National data stays first.
 """
 from __future__ import annotations
 
@@ -98,11 +101,84 @@ class LiveSource(SampleSource):
                               "The soil map describes the subsoil roughly. The farm's soil test class is better."}]}
 
 
+class LiveEuSource(LiveSource):
+    """Finnish providers first; European sources fill gaps and stand in when a national one fails.
+
+    Analogy: the Finnish services are the local doctor, the European ones the regional hospital.
+    You see the local doctor first, and the hospital takes over when the clinic is closed.
+    """
+    eu = True
+
+    def __init__(self, eu_data=None):
+        from data_sources.eu.source import EuData
+        self.eu_data = eu_data or EuData()
+
+    @staticmethod
+    def _fallback(code: str, what: str, exc: Exception) -> dict:
+        log.warning("%s fell back to European data: %s", what, exc)
+        return {"code": code, "message": f"{what} unavailable from the national source, using European data instead."}
+
+    def daily(self, lat: float, lon: float, start: date, end: date) -> dict:
+        try:
+            out = super().daily(lat, lon, start, end)
+        except ProviderError as exc:
+            eu = self.eu_data.daily(lat, lon, start, end)  # raises if this fails too
+            return {"station": {"network": "ERA5-Land", "id": f"{lat:.1f},{lon:.1f}", "name": "ERA5-Land grid cell",
+                                "lat": round(lat, 1), "lon": round(lon, 1), "distanceKm": None},
+                    "days": eu["days"], "provenance": eu["provenance"],
+                    "warnings": [self._fallback("eu_daily", "Station weather", exc)] + eu["warnings"]}
+        # Fill days the station missed (no rain or no temperature) from ERA5-Land, and say so.
+        gaps = [r for r in out["days"] if r.get("rain") is None or r.get("tmax") is None]
+        if gaps:
+            try:
+                eu = {r["date"]: r for r in self.eu_data.daily(lat, lon, gaps[0]["date"], gaps[-1]["date"])["days"]}
+                filled = 0
+                for r in gaps:
+                    e = eu.get(r["date"])
+                    if e:
+                        for k in ("tmax", "tmin", "tmean", "rain", "et0"):
+                            if r.get(k) is None and e.get(k) is not None:
+                                r[k] = e[k]
+                        filled += 1
+                if filled:
+                    out["warnings"] = out["warnings"] + [{"code": "eu_gap_fill", "message":
+                                                          f"{filled} day(s) filled from ERA5-Land."}]
+                    out["provenance"] = out["provenance"] + self.eu_data.daily(
+                        lat, lon, gaps[0]["date"], gaps[-1]["date"])["provenance"]
+            except ProviderError as exc:
+                log.info("ERA5-Land gap fill skipped: %s", exc)
+        return out
+
+    def forecast(self, lat: float, lon: float, today: date, n: int = 7) -> dict:
+        try:
+            return super().forecast(lat, lon, today, n)
+        except ProviderError as exc:
+            eu = self.eu_data.forecast(lat, lon, today, n)
+            return {**eu, "warnings": [self._fallback("eu_forecast", "The FMI forecast", exc)] + eu["warnings"]}
+
+    def soil(self, lat: float, lon: float) -> dict:
+        national = super().soil(lat, lon)
+        if national["soilClass"]:
+            return national
+        try:
+            eu = self.eu_data.soil(lat, lon)
+        except ProviderError as exc:
+            log.info("SoilGrids fallback failed too: %s", exc)
+            return national
+        return {**eu, "warnings": national["warnings"] + eu["warnings"]}
+
+    def climate(self, lat: float, lon: float, today: date) -> dict:
+        return self.eu_data.climate(lat, lon, today)
+
+
 def from_env() -> SampleSource:
     mode = os.getenv("FIELD_DATA", "sample")
     if mode not in ("sample", "live"):
         raise ValueError(f"FIELD_DATA must be 'sample' or 'live', not '{mode}'")
-    log.info("data source: %s", mode)
+    eu = mode == "live" and os.getenv("FIELD_EU") == "1"
+    log.info("data source: %s%s", mode, " + European fallbacks" if eu else "")
+    if eu:
+        return LiveEuSource()
     return LiveSource() if mode == "live" else SampleSource()
 
 

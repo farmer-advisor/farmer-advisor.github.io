@@ -1,0 +1,5 @@
+{"type": "FeatureCollection", "features": [
+ {"id": "S2B_MSIL2A_20260612T095029_N0511_R079_T34VFN", "properties": {"datetime": "2026-06-12T09:50:29Z", "eo:cloud_cover": 12.5, "platform": "sentinel-2b", "grid:code": "MGRS-34VFN"}, "assets": {"B04_10m": {}, "B08_10m": {}}},
+ {"id": "S2A_MSIL2A_20260610T100031_N0511_R122_T34VFN", "properties": {"datetime": "2026-06-10T10:00:31Z", "eo:cloud_cover": 3.0, "platform": "sentinel-2a", "grid:code": "MGRS-34VFN"}, "assets": {"B04_10m": {}}},
+ {"id": "S2C_cloudy", "properties": {"datetime": "2026-06-14T10:00:31Z", "eo:cloud_cover": 95.0, "platform": "sentinel-2c"}, "assets": {}}
+]}
