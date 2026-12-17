@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { Landscape } from '../components/home/Landscape';
 import { LocationSearch } from '../components/search/LocationSearch';
 import type { Advice } from '../domain/types';
 import { SAMPLE_BASE, STATIC_MODE } from '../lib/config';
@@ -87,11 +88,11 @@ function SamplePlaces() {
   useEffect(() => { if (STATIC_MODE) manifest().then((m) => setSites(m.sites), (e) => console.debug('[home] no sample manifest', e)); }, []);
   if (!sites.length) return null;
   return (
-    <section>
+    <section><div className="wrap">
       <h2>Open one of {sites.length} sample places</h2>
       <p className="section-lead">The online preview carries a sample answer for each place below, from Mariehamn to Sodankylä. Any other point on the map uses the nearest one.</p>
       <ul className="places section-body">{sites.map((s) => <li key={s.slug}><Link to={explore(s.lat, s.lon)}>{s.name}<span>{s.region}</span></Link></li>)}</ul>
-    </section>
+    </div></section>
   );
 }
 
@@ -107,24 +108,29 @@ export function Home() {
   return (
     <div className="home">
       <section className="opening">
-        <div className="stack" style={{ gap: 24 }}>
+        <Landscape />
+        <div className="wrap opening-text">
           <h1>Know if your field needs water today</h1>
-          <p className="lead">Pick a field in Finland. See its soil, weather and groundwater, then get today's irrigation amount and a seven-day plan.</p>
+          <p className="lead">Pick a field anywhere in Finland. See its soil, weather and groundwater, then get today's irrigation amount and a seven-day plan.</p>
           <LocationSearch onSelect={(p) => go(explore(p.lat, p.lon))} />
-          <div className="row actions"><Link className="btn primary big" to={SAMPLE_POINT}>Open a sample field</Link><Link className="btn big" to="/advisor">Set up your field</Link></div>
+          <div className="row actions"><Link className="btn primary big" to={SAMPLE_POINT}>Open a sample field</Link><Link className="btn ghost big" to="/advisor">Set up your field</Link></div>
         </div>
-        <figure><CrossSection /><figcaption>Illustration. Each band is a tab in the Explorer.</figcaption></figure>
       </section>
 
-      <section>
-        <h2>Four readings at any point</h2>
-        <p className="section-lead">Click the map or search for a place. The Explorer also shows groundwater areas, Natura 2000 sites, flood risk and the current drought level there.</p>
-        <ul className="layers-list section-body">
-          {LAYERS.map(([name, color, text, src]) => <li key={name}><span className="swatch" style={{ background: color }} /><h3>{name}</h3><p>{text}</p><span className="src">{src}</span></li>)}
-        </ul>
-      </section>
+      <section className="readings"><div className="wrap">
+        <div className="readings-grid">
+          <div>
+            <h2>Four readings at any point</h2>
+            <p className="section-lead">Click the map or search for a place. The Explorer also shows groundwater areas, Natura 2000 sites, flood risk and the current drought level there.</p>
+            <ul className="layers-list section-body">
+              {LAYERS.map(([name, color, text, src]) => <li key={name}><span className="swatch" style={{ background: color }} /><div><h3>{name}</h3><p>{text}</p><span className="src">{src}</span></div></li>)}
+            </ul>
+          </div>
+          <figure><CrossSection /><figcaption>Illustration. Each band is a tab in the Explorer.</figcaption></figure>
+        </div>
+      </div></section>
 
-      <section className="decision-demo">
+      <section className="band"><div className="wrap decision-demo">
         <div>
           <h2>One answer for today, and the plan behind it</h2>
           <p className="section-lead">The Irrigation Advisor runs a daily water balance for your field and tries hundreds of possible weather futures.</p>
@@ -135,17 +141,17 @@ export function Home() {
           </ol>
         </div>
         <SampleDecision />
-      </section>
+      </div></section>
 
       <SamplePlaces />
 
-      <section>
+      <section><div className="wrap">
         <h2>How the numbers are made</h2>
         <p className="section-lead">Published methods only, so every figure can be traced. The full table is on the <Link to="/methods">Methods page</Link>.</p>
         <dl className="method-list section-body">{METHODS.map(([part, how, src]) => <div key={part}><dt>{part}</dt><dd>{how}</dd><dd className="src">{src}</dd></div>)}</dl>
-      </section>
+      </div></section>
 
-      <section className="limits">
+      <section><div className="wrap limits">
         <h2>What it will not do</h2>
         <ul>
           <li>No yield forecasts and no fertiliser or chemical rates.</li>
@@ -153,12 +159,12 @@ export function Home() {
           <li>Uncertainty ranges are scenario based and not yet calibrated.</li>
           <li>Results support your judgment. Check the field before you irrigate.</li>
         </ul>
-      </section>
+      </div></section>
 
-      <section className="closing">
+      <section className="closing"><div className="wrap">
         <h2>Start with the field you know best</h2>
-        <div className="row"><Link className="btn primary big" to={SAMPLE_POINT}>Open a sample field</Link><Link className="btn big" to="/advisor">Set up your field</Link></div>
-      </section>
+        <div className="row"><Link className="btn primary big" to={SAMPLE_POINT}>Open a sample field</Link><Link className="btn ghost big" to="/advisor">Set up your field</Link></div>
+      </div></section>
     </div>
   );
 }
