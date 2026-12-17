@@ -21,3 +21,5 @@ Each tool has its own file. Start with the five marked **first**.
 | [`explain_scientific_result`](15-explain-scientific-result.md) **first** | Explain | Shows how a saved result was made. | No | Built: `agent/tools/receipt.py` |
 | [`get_validation_performance`](16-get-validation-performance.md) | Explain | Reports how earlier forecasts compared with sensors. | No | Not built. See `../features/21-methods-checkplot.md` |
 | [`subscribe_freeze_alert`](17-subscribe-freeze-alert.md) | Act | Subscribes a contact to cold-night alerts for one point. | Yes | Not built. Needs a message provider and a stop link |
+| [`get_crop_guidance`](19-get-crop-guidance.md) | Look up | Finnish crop calendar, pests, active rules and cases, with sources. | No | Built: `agent/tools/crop_knowledge.py` |
+| [`check_fertiliser_plan`](20-check-fertiliser-plan.md) | Decide | Checks a planned fertiliser or manure application against the Nitrates Decree. | No | Built: `agent/tools/crop_knowledge.py` |

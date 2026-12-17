@@ -1,0 +1,124 @@
+{
+  "version": "2026-12-17",
+  "description": "Real Finnish cases the advisor can cite when it explains a risk. Every number here was read from the named source; nothing is invented. Add new cases only with a source.",
+  "cases": [
+    {
+      "id": "drought_2018",
+      "title": "2018: warm, dry summer and a poor grain harvest",
+      "year": 2018,
+      "region": "Finland (national)",
+      "crops": [
+        "spring_barley",
+        "oats",
+        "spring_wheat",
+        "winter_wheat"
+      ],
+      "hazard": "drought_heat",
+      "facts": [
+        "Grain harvest about 2.7 million tonnes, 20% lower than in 2017.",
+        "Barley 1,336,000 t (down 8%), oats 818,000 t (down 19%), wheat 495,000 t (down 38%)."
+      ],
+      "lesson": "Early-summer drought hits wheat hardest. Early sowing into moisture and soils with good structure and water holding reduce the loss.",
+      "sources": [
+        "luke_harvest_2018"
+      ]
+    },
+    {
+      "id": "drought_2021_southwest",
+      "title": "2021: drought in Southwest Finland, the breadbasket",
+      "year": 2021,
+      "region": "Southwest Finland (zone I); Ostrobothnia and the north near average",
+      "crops": [
+        "spring_barley",
+        "oats",
+        "spring_wheat",
+        "winter_rye"
+      ],
+      "hazard": "drought",
+      "facts": [
+        "Barley just over 1,000,000 t, about one third below average; the lowest barley and oat yields in decades.",
+        "Oats under 800,000 t (about a quarter below average); wheat under 700,000 t (about a fifth below); rye under 70,000 t (about a fifth below).",
+        "Drought particularly reduced the harvest in Southwest Finland, while Ostrobothnia and areas further north were nearly at average."
+      ],
+      "lesson": "The same year can be a loss in zone I and normal in zones III-V. Regional advice must use local weather, not national averages.",
+      "sources": [
+        "luke_harvest_2021"
+      ]
+    },
+    {
+      "id": "harvest_2024",
+      "title": "2024: good oat and pea harvests, poor rye",
+      "year": 2024,
+      "region": "Finland (national)",
+      "crops": [
+        "oats",
+        "spring_barley",
+        "spring_wheat",
+        "winter_rye",
+        "spring_turnip_rape",
+        "potato"
+      ],
+      "hazard": null,
+      "facts": [
+        "Total cereal harvest 3.2 million t (+9%). Oats 1.21 million t (+20%), barley 1.17 million t (+9%), wheat 0.75 million t (+1%).",
+        "Rye 0.04 million t (-52%). Turnip rape and rapeseed 49 million kg (+21%). Potatoes 553,000 t (+11%)."
+      ],
+      "lesson": "Rye production halved in a year when spring crops did well. Check winter crop stands on their own; the source does not state the cause.",
+      "sources": [
+        "luke_crop_production_2024"
+      ]
+    },
+    {
+      "id": "qvidja_regenerative",
+      "title": "Qvidja farm, Parainen: regenerative farming with measured carbon flux",
+      "year": 2018,
+      "region": "Parainen (Pargas), Southwest Finland, zone I",
+      "crops": [
+        "grass_silage"
+      ],
+      "hazard": null,
+      "facts": [
+        "140 ha of fields and 650 ha of forest.",
+        "Practices: catch crops, organic soil improvers, diverse crop rotation, agroforestry and rotational grazing with sheep, horses and cattle.",
+        "Net CO2 exchange of a grassland field measured continuously since May 2018 (data on the Field Observatory site)."
+      ],
+      "lesson": "A Finnish example of field-scale monitoring the advisor can link to when farmers ask about carbon farming.",
+      "sources": [
+        "bsag_qvidja"
+      ]
+    },
+    {
+      "id": "carbon_action_pilots",
+      "title": "Carbon Action: 100 pilot carbon farmers",
+      "year": 2019,
+      "region": "Finland (national)",
+      "crops": [],
+      "hazard": null,
+      "facts": [
+        "100 pilot farmers trained in regenerative practices, each choosing a 'carbon pathway'.",
+        "Led by Baltic Sea Action Group with the Finnish Meteorological Institute (carbon quantification) and Valio (farmer training)."
+      ],
+      "lesson": "Shows demand for advice that links field operations to soil carbon and records.",
+      "sources": [
+        "enrd_carbon_action"
+      ]
+    },
+    {
+      "id": "colorado_beetle_eradication_2024",
+      "title": "Colorado potato beetle under eradication (2024)",
+      "year": 2024,
+      "region": "Finland",
+      "crops": [
+        "potato"
+      ],
+      "hazard": "quarantine_pest",
+      "facts": [
+        "EPPO status for Finland: present, restricted distribution; national plant protection organisation status: present, under eradication (2024-08)."
+      ],
+      "lesson": "The advisor must tell users to report suspected finds, not to treat them on their own.",
+      "sources": [
+        "eppo_lptnde_fi"
+      ]
+    }
+  ]
+}

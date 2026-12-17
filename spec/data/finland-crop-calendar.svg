@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 458" font-family="Inter, Arial, sans-serif">
+<rect width="1000" height="458" fill="#ffffff"/>
+<text x="20" y="28" font-size="18" font-weight="600" fill="#1d2b24">Finnish field crop calendar: zone I (south) and zone IV (north)</text>
+<text x="20" y="48" font-size="12" fill="#55615a">Estimates from engine/fieldwater/data/finland/crops.json. Thin bars: zone IV. Winter cereals: autumn sowing, harvest the next summer.</text>
+<line x1="230.0" y1="84" x2="230.0" y2="398" stroke="#e3e7e4"/>
+<text x="234.0" y="80" font-size="12" fill="#55615a">Apr</text>
+<line x1="335.6" y1="84" x2="335.6" y2="398" stroke="#e3e7e4"/>
+<text x="339.6" y="80" font-size="12" fill="#55615a">May</text>
+<line x1="444.8" y1="84" x2="444.8" y2="398" stroke="#e3e7e4"/>
+<text x="448.8" y="80" font-size="12" fill="#55615a">Jun</text>
+<line x1="550.4" y1="84" x2="550.4" y2="398" stroke="#e3e7e4"/>
+<text x="554.4" y="80" font-size="12" fill="#55615a">Jul</text>
+<line x1="659.6" y1="84" x2="659.6" y2="398" stroke="#e3e7e4"/>
+<text x="663.6" y="80" font-size="12" fill="#55615a">Aug</text>
+<line x1="768.7" y1="84" x2="768.7" y2="398" stroke="#e3e7e4"/>
+<text x="772.7" y="80" font-size="12" fill="#55615a">Sep</text>
+<line x1="874.4" y1="84" x2="874.4" y2="398" stroke="#e3e7e4"/>
+<text x="878.4" y="80" font-size="12" fill="#55615a">Oct</text>
+<text x="20" y="107" font-size="13" fill="#1d2b24">spring barley</text>
+<text x="20" y="120" font-size="10" fill="#7a857f">kevätohra · zones I-V</text>
+<rect x="335.6" y="96.0" width="84.5" height="12" rx="3" fill="#2f7d4f"><title>spring barley zone I sowing</title></rect>
+<rect x="691.3" y="96.0" width="109.2" height="12" rx="3" fill="#c98a1b"><title>spring barley zone I harvest</title></rect>
+<rect x="367.3" y="111.0" width="84.5" height="5" rx="3" fill="#6b8fc7"><title>spring barley zone IV sowing</title></rect>
+<rect x="723.0" y="111.0" width="109.2" height="5" rx="3" fill="#6b8fc7"><title>spring barley zone IV harvest</title></rect>
+<text x="20" y="141" font-size="13" fill="#1d2b24">oats</text>
+<text x="20" y="154" font-size="10" fill="#7a857f">kaura · zones I-IV</text>
+<rect x="335.6" y="130.0" width="84.5" height="12" rx="3" fill="#2f7d4f"><title>oats zone I sowing</title></rect>
+<rect x="726.5" y="130.0" width="109.2" height="12" rx="3" fill="#c98a1b"><title>oats zone I harvest</title></rect>
+<rect x="367.3" y="145.0" width="84.5" height="5" rx="3" fill="#6b8fc7"><title>oats zone IV sowing</title></rect>
+<rect x="758.2" y="145.0" width="109.2" height="5" rx="3" fill="#6b8fc7"><title>oats zone IV harvest</title></rect>
+<text x="20" y="175" font-size="13" fill="#1d2b24">spring wheat</text>
+<text x="20" y="188" font-size="10" fill="#7a857f">kevätvehnä · zones I-III</text>
+<rect x="325.1" y="164.0" width="77.5" height="12" rx="3" fill="#2f7d4f"><title>spring wheat zone I sowing</title></rect>
+<rect x="726.5" y="164.0" width="109.2" height="12" rx="3" fill="#c98a1b"><title>spring wheat zone I harvest</title></rect>
+<text x="20" y="209" font-size="13" fill="#1d2b24">winter wheat</text>
+<text x="20" y="222" font-size="10" fill="#7a857f">syysvehnä · zones I-II</text>
+<rect x="744.1" y="198.0" width="56.3" height="12" rx="3" fill="#2f7d4f"><title>winter wheat zone I sowing</title></rect>
+<rect x="673.7" y="198.0" width="109.2" height="12" rx="3" fill="#c98a1b"><title>winter wheat zone I harvest</title></rect>
+<text x="20" y="243" font-size="13" fill="#1d2b24">winter rye</text>
+<text x="20" y="256" font-size="10" fill="#7a857f">ruis · zones I-III</text>
+<rect x="726.5" y="232.0" width="56.3" height="12" rx="3" fill="#2f7d4f"><title>winter rye zone I sowing</title></rect>
+<rect x="673.7" y="232.0" width="91.5" height="12" rx="3" fill="#c98a1b"><title>winter rye zone I harvest</title></rect>
+<text x="20" y="277" font-size="13" fill="#1d2b24">spring turnip rape</text>
+<text x="20" y="290" font-size="10" fill="#7a857f">kevätrypsi · zones I-III</text>
+<rect x="335.6" y="266.0" width="66.9" height="12" rx="3" fill="#2f7d4f"><title>spring turnip rape zone I sowing</title></rect>
+<rect x="726.5" y="266.0" width="91.5" height="12" rx="3" fill="#c98a1b"><title>spring turnip rape zone I harvest</title></rect>
+<text x="20" y="311" font-size="13" fill="#1d2b24">spring oilseed rape</text>
+<text x="20" y="324" font-size="10" fill="#7a857f">kevätrapsi · zones I-II</text>
+<rect x="325.1" y="300.0" width="59.9" height="12" rx="3" fill="#2f7d4f"><title>spring oilseed rape zone I sowing</title></rect>
+<rect x="744.1" y="300.0" width="91.5" height="12" rx="3" fill="#c98a1b"><title>spring oilseed rape zone I harvest</title></rect>
+<text x="20" y="345" font-size="13" fill="#1d2b24">potato</text>
+<text x="20" y="358" font-size="10" fill="#7a857f">peruna · zones I-VI</text>
+<rect x="349.7" y="334.0" width="95.1" height="12" rx="3" fill="#2f7d4f"><title>potato zone I sowing</title></rect>
+<rect x="550.4" y="334.0" width="320.4" height="12" rx="3" fill="#c98a1b"><title>potato zone I harvest</title></rect>
+<rect x="381.4" y="349.0" width="95.1" height="5" rx="3" fill="#6b8fc7"><title>potato zone IV sowing</title></rect>
+<rect x="582.1" y="349.0" width="320.4" height="5" rx="3" fill="#6b8fc7"><title>potato zone IV harvest</title></rect>
+<text x="20" y="379" font-size="13" fill="#1d2b24">grass silage ley</text>
+<text x="20" y="392" font-size="10" fill="#7a857f">säilörehunurmi (timotei-nurminata) · zones I-VI</text>
+<rect x="349.7" y="368.0" width="144.4" height="12" rx="3" fill="#2f7d4f"><title>grass silage ley (timothy and meadow fescue) zone I sowing</title></rect>
+<rect x="458.9" y="368.0" width="52.8" height="12" rx="3" fill="#c98a1b"><title>grass silage ley (timothy and meadow fescue) zone I harvest</title></rect>
+<rect x="617.3" y="368.0" width="73.9" height="12" rx="3" fill="#c98a1b"><title>grass silage ley (timothy and meadow fescue) zone I harvest</title></rect>
+<rect x="744.1" y="368.0" width="73.9" height="12" rx="3" fill="#c98a1b"><title>grass silage ley (timothy and meadow fescue) zone I harvest</title></rect>
+<rect x="349.7" y="383.0" width="144.4" height="5" rx="3" fill="#6b8fc7"><title>grass silage ley (timothy and meadow fescue) zone IV sowing</title></rect>
+<rect x="458.9" y="383.0" width="359.2" height="5" rx="3" fill="#6b8fc7"><title>grass silage ley (timothy and meadow fescue) zone IV harvest</title></rect>
+<rect x="230" y="413" width="14" height="10" rx="2" fill="#2f7d4f"/>
+<text x="250" y="423" font-size="12" fill="#1d2b24">Sowing, zone I</text>
+<rect x="430" y="413" width="14" height="10" rx="2" fill="#c98a1b"/>
+<text x="450" y="423" font-size="12" fill="#1d2b24">Harvest or silage cut, zone I</text>
+<rect x="630" y="413" width="14" height="10" rx="2" fill="#6b8fc7"/>
+<text x="650" y="423" font-size="12" fill="#1d2b24">Zone IV (shifted later)</text>
+</svg>

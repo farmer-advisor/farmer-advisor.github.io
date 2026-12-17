@@ -15,7 +15,7 @@ By default the app runs on **synthetic Finnish sample data** and works offline. 
 | `spec/design/` | Measured colours, type and layout, plus a component inventory |
 | `spec/api/` | Endpoints, request schema, response shapes, map layers, agent tools |
 | `spec/agent/` | The AI agent, module by module: loop, tool contract, 17 tools, safety, tests and build plan |
-| `spec/data/` | Data sources, terms and unit conversions |
+| `spec/data/` | Data sources, terms and unit conversions; Finnish agronomy knowledge base in `finland-agronomy.md` |
 | `spec/screenshots/` | Ten reference screens |
 | `engine/fieldwater/` | Python water-balance engine, Finnish crops, soil classes and season indicators |
 | `engine/data_sources/fi/` | Adapters for FMI, MML and GTK, the Finland coverage polygon and offline sample data |

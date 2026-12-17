@@ -206,3 +206,29 @@ def test_unknown_soil_in_live_mode_asks_for_the_soil_test_class(services, monkey
     assert r.status == "needs_input" and r.missingInputs[0].field == "field.soil.soilClass"
     with_class = {**FIELD, "soil": {"soilClass": "clay"}}
     assert build_registry(services).run("generate_irrigation_advice", {"field": with_class, "records": [WET]}).status == "ok"
+
+
+def test_crop_guidance_by_latitude(call):
+    r = call("get_crop_guidance", crop="oats", lat=62.2, on="2026-07-10")
+    assert r["status"] == "ok" and r["data"]["calendar"]["zone"] == "III"
+    assert {p["id"] for p in r["data"]["pests"]} >= {"fusarium_mycotoxins"}
+    assert r["data"]["sources"] and any(w["code"] == "zone_from_latitude" for w in r["warnings"])
+
+
+def test_crop_guidance_needs_zone(call):
+    assert call("get_crop_guidance", crop="potato")["status"] == "needs_input"
+
+
+def test_crop_guidance_unsuited_zone(call):
+    r = call("get_crop_guidance", crop="spring_wheat", zone="V")
+    assert any(w["code"] == "zone_unsuited" for w in r["warnings"])
+
+
+def test_fertiliser_plan_flags_winter_ban(call):
+    r = call("check_fertiliser_plan", kind="manure", on="2026-12-01", crop="grass_silage", solubleNKgHa=30)
+    assert r["status"] == "ok" and r["data"]["allowed"] is False
+
+
+def test_fertiliser_plan_refuses_pesticide(call):
+    r = call("check_fertiliser_plan", kind="plant_protection_product", on="2026-06-01", crop="oats", solubleNKgHa=0)
+    assert r["status"] == "refused"
