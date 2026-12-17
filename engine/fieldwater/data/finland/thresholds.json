@@ -1,0 +1,35 @@
+{
+  "version": "2026-12-17",
+  "description": "Weather thresholds the advisor uses for Finnish alerts. Temperatures are 2 m air temperature unless stated; ground frost on clear nights can be 2-4 C lower.",
+  "effective_temperature_sum": {
+    "base_c": 5.0,
+    "count_from": "sowing (or the start of the thermal growing season, when daily mean stays above 5 C)",
+    "count_until": "09-15",
+    "why_until": "Total crop failure becomes likely if a crop is not ripe by mid-September.",
+    "reference_levels_cd": {"common_everywhere_now": 900, "common_in_south": 1100},
+    "confidence": "checked",
+    "sources": ["peltonen_sainio_2020"]
+  },
+  "frost": [
+    {"id": "frost_watch", "min_air_c": 2.0, "message": "Clear calm night forecast: ground frost possible in low fields.", "months": [5, 6, 8, 9], "confidence": "estimate"},
+    {"id": "frost_light", "min_air_c": -1.0, "message": "Light frost: damages emerging oilseeds, potato foliage and flowering cereals.", "months": [5, 6, 7, 8, 9], "confidence": "estimate"},
+    {"id": "frost_hard", "min_air_c": -3.0, "message": "Hard frost: kills oilseed seedlings and potato foliage; check cereals at flowering or milk ripeness for sterile or damaged grain.", "months": [5, 6, 8, 9], "confidence": "estimate"}
+  ],
+  "sowing": {
+    "min_soil_temp_c_cereals": 5,
+    "min_soil_temp_c_potato": 7,
+    "trafficable_soil": "Do not sow or spread on saturated soil (also a legal limit for fertilisers, see regulations.json nd_no_frozen_ground).",
+    "confidence": "estimate"
+  },
+  "harvest": {
+    "grain_storage_moisture_pct": 14,
+    "max_hours_wet_grain_before_drying": 12,
+    "confidence": "estimate"
+  },
+  "drought": {
+    "early_summer_rain_mm_may_june_low": 60,
+    "message": "Dry May-June is the main yield risk in southwest Finland (see case drought_2018 and drought_2021_southwest).",
+    "confidence": "estimate"
+  },
+  "sources": ["peltonen_sainio_2020", "agronomy_practice_fi"]
+}

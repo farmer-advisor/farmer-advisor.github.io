@@ -1,0 +1,243 @@
+{
+  "version": "2026-12-17",
+  "description": "Finnish field crop growing zones (viljelyvyöhykkeet I-VI), as used by official variety trials and variety recommendations. Zone I is the warmest (south and southwest coast); zone VI is the far north where only grass is grown reliably.",
+  "temperature_base_c": 5.0,
+  "zone_from_latitude_note": "Zones follow climate, not a straight latitude line: the west coast is warmer than the inland at the same latitude, and lakes soften frost. The latitude bands below are a first guess only. Ask the farmer for the zone or use the municipality when the field is near a band edge.",
+  "zones": [
+    {
+      "id": "I",
+      "name_fi": "I vyöhyke",
+      "regions": [
+        "Uusimaa",
+        "Southwest Finland (Varsinais-Suomi)",
+        "southern Kymenlaakso",
+        "Åland"
+      ],
+      "trial_sites": [
+        "Inkoo",
+        "Loviisa",
+        "Iitti",
+        "Lieto"
+      ],
+      "lat_band": [
+        59.7,
+        61.0
+      ],
+      "ets_normal_cd": [
+        1250,
+        1450
+      ],
+      "sowing_offset_days": 0,
+      "crops_suited": [
+        "spring_barley",
+        "oats",
+        "spring_wheat",
+        "winter_wheat",
+        "winter_rye",
+        "spring_rapeseed",
+        "spring_turnip_rape",
+        "potato",
+        "grass_silage"
+      ],
+      "confidence": "estimate",
+      "sources": [
+        "luke_vcu_2025",
+        "peltonen_sainio_2020",
+        "agronomy_practice_fi"
+      ]
+    },
+    {
+      "id": "II",
+      "name_fi": "II vyöhyke",
+      "regions": [
+        "Kanta-Häme",
+        "Päijät-Häme",
+        "Pirkanmaa (south)",
+        "Satakunta",
+        "southern Savo"
+      ],
+      "trial_sites": [
+        "Jokioinen",
+        "Hauho"
+      ],
+      "lat_band": [
+        61.0,
+        62.0
+      ],
+      "ets_normal_cd": [
+        1150,
+        1300
+      ],
+      "sowing_offset_days": 3,
+      "crops_suited": [
+        "spring_barley",
+        "oats",
+        "spring_wheat",
+        "winter_wheat",
+        "winter_rye",
+        "spring_turnip_rape",
+        "potato",
+        "grass_silage"
+      ],
+      "confidence": "estimate",
+      "sources": [
+        "luke_vcu_2025",
+        "peltonen_sainio_2020",
+        "agronomy_practice_fi"
+      ]
+    },
+    {
+      "id": "III",
+      "name_fi": "III vyöhyke",
+      "regions": [
+        "Central Finland (Keski-Suomi)",
+        "South Ostrobothnia",
+        "Ostrobothnia",
+        "southern Savo and North Karelia"
+      ],
+      "trial_sites": [
+        "Jyväskylä",
+        "Isokyrö"
+      ],
+      "lat_band": [
+        62.0,
+        63.3
+      ],
+      "ets_normal_cd": [
+        1050,
+        1200
+      ],
+      "sowing_offset_days": 6,
+      "crops_suited": [
+        "spring_barley",
+        "oats",
+        "spring_wheat",
+        "winter_rye",
+        "spring_turnip_rape",
+        "potato",
+        "grass_silage"
+      ],
+      "confidence": "estimate",
+      "sources": [
+        "luke_vcu_2025",
+        "peltonen_sainio_2020",
+        "agronomy_practice_fi"
+      ]
+    },
+    {
+      "id": "IV",
+      "name_fi": "IV vyöhyke",
+      "regions": [
+        "North Savo",
+        "Kainuu",
+        "North Ostrobothnia (south)",
+        "Central Ostrobothnia"
+      ],
+      "trial_sites": [
+        "Maaninka",
+        "Ruukki",
+        "Sotkamo"
+      ],
+      "lat_band": [
+        63.3,
+        65.0
+      ],
+      "ets_normal_cd": [
+        950,
+        1100
+      ],
+      "sowing_offset_days": 9,
+      "crops_suited": [
+        "spring_barley",
+        "oats",
+        "potato",
+        "grass_silage"
+      ],
+      "confidence": "estimate",
+      "sources": [
+        "luke_vcu_2025",
+        "peltonen_sainio_2020",
+        "agronomy_practice_fi"
+      ]
+    },
+    {
+      "id": "V",
+      "name_fi": "V vyöhyke",
+      "regions": [
+        "North Ostrobothnia (north)",
+        "southern Lapland (Tornio, Kemi, Tervola, Rovaniemi area)"
+      ],
+      "trial_sites": [
+        "Tervola"
+      ],
+      "lat_band": [
+        65.0,
+        66.7
+      ],
+      "ets_normal_cd": [
+        850,
+        1000
+      ],
+      "sowing_offset_days": 12,
+      "crops_suited": [
+        "spring_barley",
+        "potato",
+        "grass_silage"
+      ],
+      "confidence": "estimate",
+      "sources": [
+        "luke_vcu_2025",
+        "agronomy_practice_fi"
+      ]
+    },
+    {
+      "id": "VI",
+      "name_fi": "VI vyöhyke",
+      "regions": [
+        "central and northern Lapland"
+      ],
+      "trial_sites": [],
+      "lat_band": [
+        66.7,
+        70.1
+      ],
+      "ets_normal_cd": [
+        500,
+        850
+      ],
+      "sowing_offset_days": 15,
+      "crops_suited": [
+        "grass_silage",
+        "potato"
+      ],
+      "confidence": "estimate",
+      "sources": [
+        "agronomy_practice_fi"
+      ],
+      "note": "Official variety trials run in zones I-V only (luke_vcu_2025). Zone VI is listed so the advisor can say clearly that cereals are not a reliable choice there."
+    }
+  ],
+  "checked_facts": [
+    {
+      "fact": "Official variety trial sites 2025: Inkoo, Loviisa, Iitti, Lieto, Jokioinen, Hauho, Jyväskylä, Isokyrö, Maaninka, Ruukki, Sotkamo, Tervola, reported by zones I-V.",
+      "source": "luke_vcu_2025",
+      "caveat": "Site-to-zone mapping was read from a flattened table; confirm against the bulletin PDF."
+    },
+    {
+      "fact": "Effective temperature sum is counted with a 5 C base from sowing to mid-September, because total crop failure becomes likely after mid-September.",
+      "source": "peltonen_sainio_2020"
+    },
+    {
+      "fact": "In 1985-2015 a 900 Cd season became frequent also in the north; 1100 Cd was very common in the south but only 21-40% likely at northern sites.",
+      "source": "peltonen_sainio_2020"
+    },
+    {
+      "fact": "Sowing at 64 N was on average 2.2 days later than at 61 N; the paper reports delays of 4-11 days in some comparisons.",
+      "source": "peltonen_sainio_2020"
+    },
+    {
+      "fact": "Warm season length grows by about 10 days per 1 C of warming.",
+      "source": "peltonen_sainio_2020"
+    }
+  ]
+}

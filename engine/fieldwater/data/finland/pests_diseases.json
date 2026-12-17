@@ -1,0 +1,168 @@
+{
+  "version": "2026-12-17",
+  "description": "Main pests and diseases of Finnish field crops. 'months' is when the advisor should ask about or watch for the problem. 'favoured_by' lists weather or farming conditions the advisor can test against forecasts and field records. Products and doses are not given here: check the Tukes plant protection product register for current authorisations.",
+  "ipm_principles": [
+    "Prevent first: crop rotation, resistant varieties, clean seed, ploughing or residue management.",
+    "Monitor: walk the field and use yellow traps or forecasts before deciding.",
+    "Spray only when the expected loss is larger than the cost, and record each use (see regulations.json).",
+    "Directive 2009/128/EC makes these general IPM principles mandatory for professional users."
+  ],
+  "items": [
+    {
+      "id": "net_blotch",
+      "names": {"fi": "verkkolaikku", "en": "net blotch", "latin": "Pyrenophora teres"},
+      "type": "fungal_disease",
+      "crops": ["spring_barley"],
+      "months": [6, 7],
+      "key_stage_bbch": [30, 49],
+      "favoured_by": ["barley after barley", "reduced tillage leaving infected stubble", "warm humid weather in June-July", "susceptible variety"],
+      "action": "Rotate away from barley; check leaves from stem elongation; fungicide decision around BBCH 32-49 if lesions spread to upper leaves.",
+      "confidence": "estimate",
+      "sources": ["luke_fungicide_comparison_2025", "agronomy_practice_fi"]
+    },
+    {
+      "id": "scald",
+      "names": {"fi": "rengaslaikku", "en": "barley scald", "latin": "Rhynchosporium commune"},
+      "type": "fungal_disease",
+      "crops": ["spring_barley"],
+      "months": [6, 7],
+      "key_stage_bbch": [30, 49],
+      "favoured_by": ["cool, rainy early summer", "barley monoculture"],
+      "action": "Same monitoring as net blotch; varieties differ widely in resistance.",
+      "confidence": "estimate",
+      "sources": ["agronomy_practice_fi"]
+    },
+    {
+      "id": "ramularia",
+      "names": {"fi": "ramularialaikku", "en": "Ramularia leaf spot", "latin": "Ramularia collo-cygni"},
+      "type": "fungal_disease",
+      "crops": ["spring_barley"],
+      "months": [7, 8],
+      "key_stage_bbch": [49, 75],
+      "favoured_by": ["leaf wetness after heading", "stress (drought then rain)"],
+      "action": "Late-season disease; seed-borne and hard to see early. Has become more common in Finland.",
+      "confidence": "estimate",
+      "sources": ["agronomy_practice_fi"]
+    },
+    {
+      "id": "fusarium_mycotoxins",
+      "names": {"fi": "fusarium-home ja hometoksiinit (DON, HT-2, T-2)", "en": "Fusarium head blight and mycotoxins", "latin": "Fusarium graminearum, F. langsethiae, F. culmorum"},
+      "type": "fungal_disease",
+      "crops": ["oats", "spring_wheat", "winter_wheat", "spring_barley"],
+      "months": [7, 8, 9],
+      "key_stage_bbch": [59, 69],
+      "favoured_by": ["rain at flowering", "maize or cereal residue on surface", "late, wet harvest", "slow drying of grain"],
+      "action": "Oats are the most at risk in Finland. Harvest on time, dry grain quickly to 14% moisture, and test lots for DON before sale (EU maximum levels apply to food).",
+      "confidence": "estimate",
+      "sources": ["agronomy_practice_fi"]
+    },
+    {
+      "id": "septoria_tritici",
+      "names": {"fi": "lehtilaikku (septoria)", "en": "Septoria tritici blotch", "latin": "Zymoseptoria tritici"},
+      "type": "fungal_disease",
+      "crops": ["winter_wheat", "spring_wheat"],
+      "months": [6, 7],
+      "key_stage_bbch": [32, 59],
+      "favoured_by": ["rain splash", "mild wet weather", "winter wheat after wheat"],
+      "action": "Main leaf disease of winter wheat in the south; protect the flag leaf.",
+      "confidence": "estimate",
+      "sources": ["agronomy_practice_fi"]
+    },
+    {
+      "id": "tan_spot",
+      "names": {"fi": "rusolaikku (DTR)", "en": "tan spot", "latin": "Pyrenophora tritici-repentis"},
+      "type": "fungal_disease",
+      "crops": ["spring_wheat", "winter_wheat"],
+      "months": [6, 7],
+      "key_stage_bbch": [32, 59],
+      "favoured_by": ["wheat after wheat", "reduced tillage"],
+      "action": "The most common leaf spot of Finnish spring wheat; rotation and residue burial reduce it.",
+      "confidence": "estimate",
+      "sources": ["agronomy_practice_fi"]
+    },
+    {
+      "id": "snow_mould",
+      "names": {"fi": "lumihome", "en": "snow mould", "latin": "Microdochium nivale, Typhula spp."},
+      "type": "fungal_disease",
+      "crops": ["winter_wheat", "winter_rye", "grass_silage"],
+      "months": [4, 5, 10, 11],
+      "key_stage_bbch": null,
+      "favoured_by": ["long snow cover on unfrozen ground", "dense autumn growth"],
+      "action": "Check stands at snowmelt; decide on re-sowing of winter crops in early May.",
+      "confidence": "estimate",
+      "sources": ["agronomy_practice_fi"]
+    },
+    {
+      "id": "bird_cherry_oat_aphid",
+      "names": {"fi": "tuomikirva", "en": "bird cherry-oat aphid", "latin": "Rhopalosiphum padi"},
+      "type": "insect_pest",
+      "crops": ["oats", "spring_barley", "spring_wheat"],
+      "months": [6, 7],
+      "key_stage_bbch": [21, 59],
+      "favoured_by": ["warm dry early summer", "early migration from bird cherry"],
+      "action": "Count aphids per shoot before heading; also spreads barley yellow dwarf virus.",
+      "confidence": "estimate",
+      "sources": ["agronomy_practice_fi"]
+    },
+    {
+      "id": "pollen_beetle",
+      "names": {"fi": "rapsikuoriainen", "en": "pollen beetle", "latin": "Brassicogethes aeneus"},
+      "type": "insect_pest",
+      "crops": ["spring_turnip_rape", "spring_rapeseed"],
+      "months": [6, 7],
+      "key_stage_bbch": [50, 59],
+      "favoured_by": ["warm days above 15 C during bud stage", "slow budding crop"],
+      "action": "Count beetles per plant at green-yellow bud stage; once flowering starts the beetles feed on pollen and do little harm. Resistance to pyrethroids is reported in the Nordic region.",
+      "confidence": "estimate",
+      "sources": ["agronomy_practice_fi"]
+    },
+    {
+      "id": "flea_beetles",
+      "names": {"fi": "kirpat", "en": "crucifer flea beetles", "latin": "Phyllotreta spp."},
+      "type": "insect_pest",
+      "crops": ["spring_turnip_rape", "spring_rapeseed"],
+      "months": [5, 6],
+      "key_stage_bbch": [10, 14],
+      "favoured_by": ["warm dry weather at emergence", "slow emergence in dry soil"],
+      "action": "Watch daily from emergence to 4 leaves; feeding on cotyledons can kill the stand.",
+      "confidence": "estimate",
+      "sources": ["agronomy_practice_fi"]
+    },
+    {
+      "id": "late_blight",
+      "names": {"fi": "perunarutto", "en": "potato late blight", "latin": "Phytophthora infestans"},
+      "type": "oomycete_disease",
+      "crops": ["potato"],
+      "months": [6, 7, 8],
+      "key_stage_bbch": null,
+      "favoured_by": ["warm humid nights", "leaf wetness over 10 hours", "potatoes in tight rotation", "oospore soil inoculum"],
+      "action": "The main potato disease in Finland. Start protective spraying from forecasts or first local reports; destroy haulm before harvest.",
+      "confidence": "estimate",
+      "sources": ["luke_late_blight", "agronomy_practice_fi"]
+    },
+    {
+      "id": "colorado_potato_beetle",
+      "names": {"fi": "koloradonkuoriainen", "en": "Colorado potato beetle", "latin": "Leptinotarsa decemlineata"},
+      "type": "quarantine_pest",
+      "crops": ["potato"],
+      "months": [6, 7, 8],
+      "key_stage_bbch": null,
+      "favoured_by": ["imported vegetables or soil", "warm summers in south-east Finland"],
+      "action": "Report any find to Ruokavirasto at once. Do not move or destroy the beetles yourself first. EPPO lists Finland as 'present, restricted distribution', NPPO status 'present, under eradication' (2024-08).",
+      "confidence": "checked",
+      "sources": ["eppo_lptnde_fi", "ruokavirasto_plant_health"]
+    },
+    {
+      "id": "potato_cyst_nematode",
+      "names": {"fi": "peruna-ankeroinen", "en": "potato cyst nematode", "latin": "Globodera rostochiensis, G. pallida"},
+      "type": "quarantine_pest",
+      "crops": ["potato"],
+      "months": [4, 5, 9],
+      "key_stage_bbch": null,
+      "favoured_by": ["potato after potato", "moving soil between farms"],
+      "action": "Regulated pest: seed potato fields need soil testing; use resistant varieties and long rotations.",
+      "confidence": "estimate",
+      "sources": ["agronomy_practice_fi"]
+    }
+  ]
+}

@@ -1,0 +1,188 @@
+{
+  "version": "2026-12-17",
+  "note": "Every record in this folder names its sources by id. 'checked' = the fact was read from this source on the accessed date. 'cited_not_checked' = a standard reference that was not re-read for this release; verify before relying on it.",
+  "sources": [
+    {
+      "id": "luke_vcu_2025",
+      "publisher": "Natural Resources Institute Finland (Luke)",
+      "title": "Bulletin: VCU trials in Finland 2025 (official variety trials, sites and growing zones I-V)",
+      "year": 2025,
+      "url": "https://www.luke.fi/fi/documents/bulletin-vcu-trials-in-finland-2025",
+      "accessed": "2026-12-17",
+      "status": "checked"
+    },
+    {
+      "id": "peltonen_sainio_2020",
+      "publisher": "Regional Environmental Change 20:89 (Springer)",
+      "title": "Peltonen-Sainio P., Jauhiainen L. (2020). Large zonal and temporal shifts in crops and cultivars coincide with warmer growing seasons in Finland",
+      "year": 2020,
+      "url": "https://link.springer.com/article/10.1007/s10113-020-01682-x",
+      "doi": "10.1007/s10113-020-01682-x",
+      "accessed": "2026-12-17",
+      "status": "checked"
+    },
+    {
+      "id": "vna_1250_2014",
+      "publisher": "Finlex (Ministry of the Environment)",
+      "title": "Government Decree on Limiting Certain Emissions from Agriculture and Horticulture 1250/2014 (Nitrates Decree), unofficial English translation incl. amendment 1261/2015",
+      "year": 2014,
+      "url": "https://www.finlex.fi/api/media/statute-foreign-language-translation/69666/mainPdf/main.pdf",
+      "accessed": "2026-12-17",
+      "status": "checked",
+      "caveat": "Only the Finnish and Swedish texts are legally binding. Check Finlex for amendments after 2015."
+    },
+    {
+      "id": "eu_2023_564",
+      "publisher": "EUR-Lex",
+      "title": "Commission Implementing Regulation (EU) 2023/564 on the content and format of records of plant protection products kept by professional users",
+      "year": 2023,
+      "url": "https://eur-lex.europa.eu/eli/reg_impl/2023/564/oj",
+      "accessed": "2026-12-17",
+      "status": "checked"
+    },
+    {
+      "id": "eu_2025_2203",
+      "publisher": "EUR-Lex",
+      "title": "Commission Implementing Regulation (EU) 2025/2203 amending Implementing Regulation (EU) 2023/564",
+      "year": 2025,
+      "url": "https://eur-lex.europa.eu/eli/reg_impl/2025/2203/oj/eng",
+      "accessed": "2026-12-17",
+      "status": "checked"
+    },
+    {
+      "id": "eu_1107_2009",
+      "publisher": "EUR-Lex",
+      "title": "Regulation (EC) No 1107/2009 concerning the placing of plant protection products on the market (Art. 67: users keep records for at least 3 years)",
+      "year": 2009,
+      "url": null,
+      "accessed": null,
+      "status": "cited_not_checked"
+    },
+    {
+      "id": "eu_2009_128",
+      "publisher": "EUR-Lex",
+      "title": "Directive 2009/128/EC on the sustainable use of pesticides (training certificates, sprayer inspection, integrated pest management)",
+      "year": 2009,
+      "url": null,
+      "accessed": null,
+      "status": "cited_not_checked"
+    },
+    {
+      "id": "ruokavirasto_peltotuki_2026",
+      "publisher": "Finnish Food Authority (Ruokavirasto)",
+      "title": "Peltotukien hakuopas 2026 (field support application guide), version 2.4.2026",
+      "year": 2026,
+      "url": "https://www.ruokavirasto.fi/globalassets/tuet/maatalous/oppaat/hakuoppaat/peltotukiopas/peltotukien-hakuopas-2026_koko-opas-2.4.2026.pdf",
+      "accessed": "2026-12-17",
+      "status": "checked"
+    },
+    {
+      "id": "ruokavirasto_tukihaku_2026_slides",
+      "publisher": "Finnish Food Authority (Ruokavirasto)",
+      "title": "Ajankohtaista peltotukien haussa 2026 (adviser briefing, 10.3.2026)",
+      "year": 2026,
+      "url": "https://www.ruokavirasto.fi/globalassets/yhteisot/neuvojien-aineistot/10032026_ajankohtaista_peltotukien_haku_2026.pdf",
+      "accessed": "2026-12-17",
+      "status": "checked"
+    },
+    {
+      "id": "luke_crop_production_2024",
+      "publisher": "Natural Resources Institute Finland (Luke), official statistics",
+      "title": "Crop production 2024",
+      "year": 2025,
+      "url": "https://www.luke.fi/en/statistics/crop-production-statistics/crop-production-2024",
+      "accessed": "2026-12-17",
+      "status": "checked"
+    },
+    {
+      "id": "luke_harvest_2018",
+      "publisher": "Natural Resources Institute Finland (Luke), official statistics",
+      "title": "Crop production statistics and the quality of the grain harvest 2018 (published 14.3.2019)",
+      "year": 2019,
+      "url": "https://www.luke.fi/en/statistics/crop-production-statistics/crop-production-statistics-and-the-quality-of-the-grain-harvest-2018",
+      "accessed": "2026-12-17",
+      "status": "checked"
+    },
+    {
+      "id": "luke_harvest_2021",
+      "publisher": "Natural Resources Institute Finland (Luke)",
+      "title": "The 2021 cereal harvest was scarce: the lowest barley and oat yields in decades",
+      "year": 2021,
+      "url": "https://www.luke.fi/en/news/the-2021-cereal-harvest-was-scarce-the-lowest-barley-and-oat-yields-in-decades",
+      "accessed": "2026-12-17",
+      "status": "checked"
+    },
+    {
+      "id": "eppo_lptnde_fi",
+      "publisher": "EPPO Global Database",
+      "title": "Leptinotarsa decemlineata (LPTNDE), distribution in Finland",
+      "year": 2024,
+      "url": "https://gd.eppo.int/taxon/LPTNDE/distribution/FI",
+      "accessed": "2026-12-17",
+      "status": "checked"
+    },
+    {
+      "id": "bsag_qvidja",
+      "publisher": "Baltic Sea Action Group (BSAG)",
+      "title": "Case: Qvidja farm (published 20.12.2022)",
+      "year": 2022,
+      "url": "https://www.bsag.fi/en/news/case-qvidja-farm",
+      "accessed": "2026-12-17",
+      "status": "checked"
+    },
+    {
+      "id": "enrd_carbon_action",
+      "publisher": "European Network for Rural Development (ENRD)",
+      "title": "4 per 1000 template 2019: Carbon Action, Finland",
+      "year": 2019,
+      "url": "https://ec.europa.eu/enrd/sites/default/files/template_4per1000_en_2019_spain_carbonaction_finland.pdf",
+      "accessed": "2026-12-17",
+      "status": "checked"
+    },
+    {
+      "id": "fmi_normals_2021",
+      "publisher": "Finnish Meteorological Institute (FMI)",
+      "title": "New climate normal period 1991-2020 is taken into use (press release 30.9.2021)",
+      "year": 2021,
+      "url": "https://en.ilmatieteenlaitos.fi/tiedote/hC0sXM7s1C78hQUUgmvuL",
+      "accessed": "2026-12-17",
+      "status": "checked"
+    },
+    {
+      "id": "luke_fungicide_comparison_2025",
+      "publisher": "Natural Resources Institute Finland (Luke)",
+      "title": "Fungisidien tehokkuusvertailu (fungicide efficacy comparison), 2025",
+      "year": 2025,
+      "url": "https://www.luke.fi/sites/default/files/2025-03/Fungisidien%20tehokkuusvertailu.pdf",
+      "accessed": null,
+      "status": "cited_not_checked"
+    },
+    {
+      "id": "ruokavirasto_plant_health",
+      "publisher": "Finnish Food Authority (Ruokavirasto)",
+      "title": "Plant health news and pest identification campaign",
+      "year": 2024,
+      "url": "https://www.ruokavirasto.fi/en/plants/uutiset/ajankohtaista-kasvinterveydesta/campaign-highlights-the-importance-of-plant-health--learn-to-identify-plant-pests/",
+      "accessed": null,
+      "status": "cited_not_checked"
+    },
+    {
+      "id": "luke_late_blight",
+      "publisher": "Natural Resources Institute Finland (Luke) Jukuri repository",
+      "title": "Late blight situation in Finland",
+      "year": null,
+      "url": "https://jukuri.luke.fi/items/c1491f0a-10dc-41a8-aa04-162c2368afbc/full",
+      "accessed": null,
+      "status": "cited_not_checked"
+    },
+    {
+      "id": "agronomy_practice_fi",
+      "publisher": "Finnish extension practice (ProAgria, Luke, Ruokavirasto guidance)",
+      "title": "General Finnish agronomic practice used as a starting estimate; replace with a dated ProAgria or Luke reference before production use",
+      "year": null,
+      "url": null,
+      "accessed": null,
+      "status": "cited_not_checked"
+    }
+  ]
+}
