@@ -1,0 +1,80 @@
+# Builds the web app as a static site and deploys it to GitHub Pages.
+#
+# Data: by default the site runs on a snapshot of the API's built-in sample data
+# (scripts/build_static_api.py), because Pages cannot run the Python API.
+# To use a separately hosted API instead, add a repository variable
+#   Settings > Secrets and variables > Actions > Variables > API_BASE_URL = https://your-api-host
+# and set CORS_ORIGINS=https://farmer-advisor.github.io on that API.
+# Optional variable SAMPLE_AS_OF (YYYY-MM-DD) moves the sample snapshot's "today".
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run tests
+        run: PYTHONPATH=engine:api:scripts:. python -m pytest -q engine api agent scripts
+
+      - name: Build the sample data snapshot
+        if: ${{ vars.API_BASE_URL == '' }}
+        run: |
+          PYTHONPATH=engine:api:. python scripts/build_static_api.py \
+            --out web/public/sample-api ${{ vars.SAMPLE_AS_OF && format('--as-of {0}', vars.SAMPLE_AS_OF) || '' }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Build the web app
+        working-directory: web
+        env:
+          VITE_API_BASE_URL: ${{ vars.API_BASE_URL }}
+        run: |
+          npm ci
+          npm run build
+          # Deep links such as /explore or /advisor: Pages serves 404.html, which loads the app
+          cp dist/index.html dist/404.html
+          touch dist/.nojekyll
+          echo "Built $(find dist -type f | wc -l) files, API base: '${VITE_API_BASE_URL:-static sample data}'"
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,6 +1,8 @@
 import { Menu, Monitor, Moon, Sun } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
+import { STATIC_MODE } from '../../lib/config';
+import { manifest } from '../../lib/staticApi';
 import { useSettings, type Theme } from '../../lib/settings';
 import { ChatPanel } from '../chat/ChatPanel';
 
@@ -14,6 +16,8 @@ export function AppShell() {
   const { pathname } = useLocation();
   useEffect(() => setOpen(false), [pathname]);
   const Icon = ICON[theme];
+  const [asOf, setAsOf] = useState('');
+  useEffect(() => { if (STATIC_MODE) manifest().then((m) => setAsOf(m.asOf), (e) => console.debug('[shell] no sample manifest', e)); }, []);
   return (
     <>
       <a className="sr-only" href="#main">Skip to main content</a>
@@ -24,7 +28,9 @@ export function AppShell() {
 
         <button type="button" className="btn icon" aria-label={`Theme: ${theme}. Switch to ${NEXT[theme]}.`} onClick={() => setTheme(NEXT[theme])}><Icon size={18} /></button>
       </header>
-      <div className="sample-bar">Synthetic sample data unless the server runs with live Finnish data. Not for real irrigation decisions yet.</div>
+      <div className="sample-bar">{STATIC_MODE
+        ? `Online preview with built-in synthetic sample data${asOf ? `, as of ${asOf}` : ''}. Map points use the nearest sample site. Not for real irrigation decisions.`
+        : 'Synthetic sample data unless the server runs with live Finnish data. Not for real irrigation decisions yet.'}</div>
       <main id="main"><Outlet /></main>
       {pathname !== '/explore' && <footer className="footer small muted">Decision support only. Check the field before you irrigate.</footer>}
       <ChatPanel />

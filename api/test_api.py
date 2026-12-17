@@ -62,3 +62,8 @@ def test_needs_input_and_scenarios():
     assert len(ok.json()["results"]) == 2
     bad = client.post("/api/advisor/scenarios", json=body(scenarios=[{"kind": "nope"}]), headers=H)
     assert bad.status_code == 400
+
+
+def test_cors_is_off_unless_configured():
+    r = client.options("/api/app-info", headers={"Origin": "https://farmer-advisor.github.io", "Access-Control-Request-Method": "GET"})
+    assert "access-control-allow-origin" not in r.headers

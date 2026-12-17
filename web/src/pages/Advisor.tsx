@@ -6,6 +6,7 @@ import { ScenarioPanel } from '../components/advisor/ScenarioPanel';
 import { SetupWizard } from '../components/advisor/SetupWizard';
 import type { AdviceResponse } from '../domain/types';
 import { post } from '../lib/api';
+import { STATIC_MODE, SAMPLE_BASE } from '../lib/config';
 import { useSettings, useStored } from '../lib/settings';
 
 export default function Advisor() {
@@ -20,6 +21,14 @@ export default function Advisor() {
   if (lat && lon && (draft.lat !== lat || draft.lon !== lon)) setDraft({ ...draft, lat, lon });
   const change = (d: Draft) => { if (lat) setParams({}, { replace: true }); setDraft(d); };
 
+  const loadDemo = async () => {
+    setError(''); setResult(undefined);
+    try {
+      const r = await fetch(`${SAMPLE_BASE}/advisor/demo-draft.json`);
+      if (!r.ok) throw new Error(`demo-draft.json answered ${r.status}`);
+      setParams({}, { replace: true }); setDraft({ ...EMPTY, ...((await r.json()) as Partial<Draft>) });
+    } catch (e) { console.debug('[advisor] demo field failed', e); setError('Could not load the demo field. Reload the page and try again.'); }
+  };
   const submit = async () => {
     setBusy(true); setError('');
     try { setResult(await post<AdviceResponse>('advisor/recommend', toRequest(draft))); } catch (e) { setError((e as Error).message); } finally { setBusy(false); }
@@ -31,6 +40,8 @@ export default function Advisor() {
   }
   return (
     <div className="page stack"><h1>Set up your field</h1>
+      {STATIC_MODE && <div className="alert row between"><span>This online preview runs on sample data and can calculate one demo field.</span>
+        <button type="button" className="btn primary" onClick={loadDemo}>Load the demo field</button></div>}
       <SetupWizard draft={draft} busy={busy} onChange={change} onSubmit={submit} onReset={() => { setParams({}, { replace: true }); setDraft({ ...EMPTY, unit: units === 'us' ? 'in' : 'mm' }); setResult(undefined); }} />
       {result?.status === 'needs_input' && result.missingInputs.map((m) => <p key={m.message} className="alert" role="alert">{m.message}</p>)}
       {result?.status === 'refused' && <p className="alert" role="alert">{result.message}</p>}

@@ -23,6 +23,15 @@ By default the app runs on **synthetic Finnish sample data** and works offline. 
 | `api/` | FastAPI server; `datasource.py` switches between sample and live Finnish data |
 | `web/` | React and TypeScript interface |
 
+## Website (GitHub Pages)
+
+https://farmer-advisor.github.io is built by `.github/workflows/pages.yml` on every push to `main`. Pages cannot run the Python API, so by default the site uses a snapshot of the API's sample-mode answers (`scripts/build_static_api.py`, written to `web/public/sample-api/`):
+
+- Explorer: every point inside Finland shows the nearest of the 35 sample sites; points outside get the out-of-coverage answer.
+- Irrigation advisor: only the demo field ("Load the demo field") can be calculated; other fields get a message saying the API is needed.
+
+To use a hosted API instead, set the repository variable `API_BASE_URL` (Settings > Secrets and variables > Actions > Variables) to the API's address, and run the API with `CORS_ORIGINS=https://farmer-advisor.github.io`. In the web code, `web/src/lib/config.ts` decides which mode is used; locally, `VITE_API_BASE_URL= npm run build` makes the static build.
+
 ## Run it
 
 You need Python 3.11 or newer and Node 22 or newer. Run these from this folder.
