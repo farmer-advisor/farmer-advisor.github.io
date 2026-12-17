@@ -1,0 +1,10 @@
+{"version": "2.0", "class": "dataset", "label": "Crop production in national humidity by NUTS 2 regions",
+ "id": ["freq", "crops", "strucpro", "geo", "time"], "size": [1, 1, 2, 2, 2],
+ "dimension": {
+  "freq": {"category": {"index": {"A": 0}, "label": {"A": "Annual"}}},
+  "crops": {"category": {"index": {"C1300": 0}, "label": {"C1300": "Barley"}}},
+  "strucpro": {"category": {"index": {"AR": 0, "YI_HU_EU": 1}, "label": {"AR": "Area (cultivation/harvested/production) (1000 ha)", "YI_HU_EU": "Yield in EU standard humidity (tonnes per hectare)"}}},
+  "geo": {"category": {"index": {"FI19": 0, "FI1C": 1}, "label": {"FI19": "Länsi-Suomi", "FI1C": "Etelä-Suomi"}}},
+  "time": {"category": {"index": {"2022": 0, "2023": 1}, "label": {"2022": "2022", "2023": "2023"}}}},
+ "value": {"0": 180.2, "1": 175.0, "2": 95.1, "3": 92.4, "4": 3.9, "5": 3.4, "6": 4.1},
+ "status": {"7": ":"}}

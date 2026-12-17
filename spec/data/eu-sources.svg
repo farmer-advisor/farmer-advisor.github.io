@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13">
+  <title>European data sources for Finnish fields: how they reach the advisor</title>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#555"/>
+    </marker>
+    <style>
+      .src{fill:#eef4fb;stroke:#4a78b0}
+      .mod{fill:#f3f8ee;stroke:#5c8f3a}
+      .app{fill:#fdf5e8;stroke:#c08a2c}
+      .nat{fill:#f6eef8;stroke:#8a5aa0}
+      .h{font-weight:600;font-size:14px}
+      .s{fill:#444;font-size:11.5px}
+      line,path.l{stroke:#555;stroke-width:1.4;fill:none}
+    </style>
+  </defs>
+
+  <text x="20" y="28" class="h" font-size="16">European sources: provider, connector, app socket</text>
+  <text x="20" y="46" class="s">National Finnish data (FMI, GTK, MML) stays first; European data fills gaps and covers what Finland does not publish.</text>
+
+  <!-- providers -->
+  <g>
+    <rect class="src" x="20" y="70" width="250" height="48" rx="6"/><text x="32" y="90" class="h">Copernicus Data Space</text><text x="32" y="107" class="s">Sentinel-2, Sentinel-1, HR-VPP</text>
+    <rect class="src" x="20" y="126" width="250" height="48" rx="6"/><text x="32" y="146" class="h">CLMS (EEA)</text><text x="32" y="163" class="s">land cover, snow, phenology rasters</text>
+    <rect class="src" x="20" y="182" width="250" height="48" rx="6"/><text x="32" y="202" class="h">ECMWF / C3S</text><text x="32" y="219" class="s">ERA5-Land history, IFS open forecast</text>
+    <rect class="src" x="20" y="238" width="250" height="48" rx="6"/><text x="32" y="258" class="h">JRC MARS AGRI4CAST</text><text x="32" y="275" class="s">25 km agro-weather incl. ET0 (CSV)</text>
+    <rect class="src" x="20" y="294" width="250" height="48" rx="6"/><text x="32" y="314" class="h">ISRIC SoilGrids, ESDAC LUCAS</text><text x="32" y="331" class="s">texture, carbon, pH by depth</text>
+    <rect class="src" x="20" y="350" width="250" height="48" rx="6"/><text x="32" y="370" class="h">EUMETSAT Data Store</text><text x="32" y="387" class="s">ASCAT soil moisture, LST</text>
+    <rect class="src" x="20" y="406" width="250" height="48" rx="6"/><text x="32" y="426" class="h">Eurostat</text><text x="32" y="443" class="s">crop area, yield by NUTS 2</text>
+  </g>
+
+  <!-- connectors -->
+  <g>
+    <rect class="mod" x="340" y="70" width="230" height="384" rx="8"/>
+    <text x="355" y="94" class="h">engine/data_sources/eu</text>
+    <text x="355" y="118" class="s">cdse.py  ·  clms.py  ·  ecmwf.py</text>
+    <text x="355" y="138" class="s">jrc_mars.py  ·  soil_eu.py</text>
+    <text x="355" y="158" class="s">eumetsat.py  ·  eurostat.py</text>
+    <line x1="355" y1="172" x2="555" y2="172" stroke="#5c8f3a"/>
+    <text x="355" y="194" class="s">Every call returns SourceResult:</text>
+    <text x="355" y="212" class="s">data · provenance · error · warnings</text>
+    <text x="355" y="236" class="s">SI to metric at the edge (K, m, J)</text>
+    <text x="355" y="254" class="s">FAO-56 ET0 computed when missing</text>
+    <text x="355" y="272" class="s">Missing values stay null</text>
+    <text x="355" y="290" class="s">Retries for 429 and 5xx, FIELD_DEBUG</text>
+    <line x1="355" y1="306" x2="555" y2="306" stroke="#5c8f3a"/>
+    <text x="355" y="328" class="h">source.py: EuData</text>
+    <text x="355" y="348" class="s">rows in the app's daily shape</text>
+    <text x="355" y="366" class="s">texture to Finnish soil class</text>
+    <text x="355" y="384" class="s">6 h cache per grid cell and year</text>
+    <text x="355" y="408" class="s">catalogue.py: licences, access,</text>
+    <text x="355" y="426" class="s">attribution for every source</text>
+  </g>
+
+  <!-- national -->
+  <rect class="nat" x="640" y="70" width="300" height="70" rx="8"/>
+  <text x="655" y="94" class="h">data_sources/fi (national, first)</text>
+  <text x="655" y="114" class="s">FMI weather and forecast, GTK soil map,</text>
+  <text x="655" y="130" class="s">MML place search</text>
+
+  <!-- app -->
+  <rect class="app" x="640" y="180" width="300" height="150" rx="8"/>
+  <text x="655" y="204" class="h">api/datasource.py: LiveEuSource</text>
+  <text x="655" y="226" class="s">FIELD_DATA=live and FIELD_EU=1</text>
+  <text x="655" y="248" class="s">daily: FMI, gaps filled from ERA5-Land</text>
+  <text x="655" y="266" class="s">forecast: FMI, ECMWF if FMI fails</text>
+  <text x="655" y="284" class="s">soil: GTK, SoilGrids if no class</text>
+  <text x="655" y="302" class="s">climate: ERA5-Land 1991-2020 normal</text>
+  <text x="655" y="320" class="s">warnings say which source answered</text>
+
+  <rect class="app" x="640" y="370" width="300" height="84" rx="8"/>
+  <text x="655" y="394" class="h">Research and later phases</text>
+  <text x="655" y="414" class="s">NDVI/NDMI and radar series per parcel,</text>
+  <text x="655" y="430" class="s">phenology, regional yield baselines,</text>
+  <text x="655" y="446" class="s">soil moisture context (scripts, agent tools)</text>
+
+  <!-- arrows -->
+  <line x1="270" y1="94" x2="338" y2="120" marker-end="url(#a)"/>
+  <line x1="270" y1="150" x2="338" y2="150" marker-end="url(#a)"/>
+  <line x1="270" y1="206" x2="338" y2="200" marker-end="url(#a)"/>
+  <line x1="270" y1="262" x2="338" y2="250" marker-end="url(#a)"/>
+  <line x1="270" y1="318" x2="338" y2="300" marker-end="url(#a)"/>
+  <line x1="270" y1="374" x2="338" y2="350" marker-end="url(#a)"/>
+  <line x1="270" y1="430" x2="338" y2="400" marker-end="url(#a)"/>
+  <line x1="570" y1="300" x2="638" y2="260" marker-end="url(#a)"/>
+  <line x1="570" y1="410" x2="638" y2="410" marker-end="url(#a)"/>
+  <line x1="790" y1="140" x2="790" y2="178" marker-end="url(#a)"/>
+
+  <text x="20" y="490" class="s">Access: open (ECMWF open data, Eurostat, SoilGrids) · free account (CDSE, CDS, CLMS, EUMETSAT) · registration and request (AGRI4CAST, LUCAS).</text>
+  <text x="20" y="508" class="s">Copernicus and ECMWF data are free and open (attribution required); LUCAS is licensed to you personally and must not be redistributed.</text>
+</svg>

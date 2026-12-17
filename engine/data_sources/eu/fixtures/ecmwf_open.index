@@ -1,0 +1,3 @@
+{"domain": "g", "date": "20261217", "time": "0000", "expver": "0001", "class": "od", "type": "fc", "stream": "oper", "step": "24", "levtype": "sfc", "param": "2t", "_offset": 0, "_length": 600}
+{"domain": "g", "date": "20261217", "time": "0000", "expver": "0001", "class": "od", "type": "fc", "stream": "oper", "step": "24", "levelist": "850", "levtype": "pl", "param": "t", "_offset": 600, "_length": 700}
+{"domain": "g", "date": "20261217", "time": "0000", "expver": "0001", "class": "od", "type": "fc", "stream": "oper", "step": "24", "levtype": "sfc", "param": "tp", "_offset": 1300, "_length": 500}

@@ -1,0 +1,28 @@
+{"type": "Feature", "geometry": {"type": "Point", "coordinates": [22.27, 60.45]},
+ "properties": {"layers": [
+  {"name": "clay", "unit_measure": {"d_factor": 10, "mapped_units": "g/kg", "target_units": "%"}, "depths": [
+    {"label": "0-5cm", "range": {"top_depth": 0, "bottom_depth": 5}, "values": {"mean": 320}},
+    {"label": "5-15cm", "range": {"top_depth": 5, "bottom_depth": 15}, "values": {"mean": 340}},
+    {"label": "15-30cm", "range": {"top_depth": 15, "bottom_depth": 30}, "values": {"mean": 380}},
+    {"label": "30-60cm", "range": {"top_depth": 30, "bottom_depth": 60}, "values": {"mean": 420}}]},
+  {"name": "sand", "unit_measure": {"d_factor": 10}, "depths": [
+    {"label": "0-5cm", "range": {"top_depth": 0, "bottom_depth": 5}, "values": {"mean": 250}},
+    {"label": "5-15cm", "range": {"top_depth": 5, "bottom_depth": 15}, "values": {"mean": 240}},
+    {"label": "15-30cm", "range": {"top_depth": 15, "bottom_depth": 30}, "values": {"mean": 230}},
+    {"label": "30-60cm", "range": {"top_depth": 30, "bottom_depth": 60}, "values": {"mean": 210}}]},
+  {"name": "soc", "unit_measure": {"d_factor": 10}, "depths": [
+    {"label": "0-5cm", "range": {"top_depth": 0, "bottom_depth": 5}, "values": {"mean": 350}},
+    {"label": "5-15cm", "range": {"top_depth": 5, "bottom_depth": 15}, "values": {"mean": 300}},
+    {"label": "15-30cm", "range": {"top_depth": 15, "bottom_depth": 30}, "values": {"mean": 200}},
+    {"label": "30-60cm", "range": {"top_depth": 30, "bottom_depth": 60}, "values": {"mean": 60}}]},
+  {"name": "wv0033", "unit_measure": {"d_factor": 10}, "depths": [
+    {"label": "0-5cm", "range": {"top_depth": 0, "bottom_depth": 5}, "values": {"mean": 3800}},
+    {"label": "5-15cm", "range": {"top_depth": 5, "bottom_depth": 15}, "values": {"mean": 3700}},
+    {"label": "15-30cm", "range": {"top_depth": 15, "bottom_depth": 30}, "values": {"mean": 3600}},
+    {"label": "30-60cm", "range": {"top_depth": 30, "bottom_depth": 60}, "values": {"mean": null}}]},
+  {"name": "wv1500", "unit_measure": {"d_factor": 10}, "depths": [
+    {"label": "0-5cm", "range": {"top_depth": 0, "bottom_depth": 5}, "values": {"mean": 2000}},
+    {"label": "5-15cm", "range": {"top_depth": 5, "bottom_depth": 15}, "values": {"mean": 2000}},
+    {"label": "15-30cm", "range": {"top_depth": 15, "bottom_depth": 30}, "values": {"mean": 2100}},
+    {"label": "30-60cm", "range": {"top_depth": 30, "bottom_depth": 60}, "values": {"mean": null}}]}
+ ]}}

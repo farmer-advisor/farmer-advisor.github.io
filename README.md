@@ -56,6 +56,8 @@ Open the address that Vite prints. On Windows, use `;` instead of `:` in `PYTHON
 
 Think of `api/datasource.py` as a wall of sockets. `SampleSource` and `LiveSource` have the same plugs (`daily`, `forecast`, `soil`, `places`), so the engine, API and agent tools never know which one is connected. To add a provider, write an adapter in `engine/data_sources/` and call it from `LiveSource`. See `spec/finland/README.md` for the live setup and `scripts/check_live_sources.py` to test it.
 
+European sources (Copernicus Sentinel-2/1 and CLMS, ERA5-Land, ECMWF open forecasts, JRC AGRI4CAST, SoilGrids and LUCAS soil, EUMETSAT, Eurostat) live in `engine/data_sources/eu/`. Set `FIELD_DATA=live FIELD_EU=1` to use them as fallbacks and gap fillers behind the Finnish services, and run `PYTHONPATH=engine python -m data_sources.eu check` to see what is configured. Access, licences and formats: `spec/data/sources-eu.md`.
+
 ## Not built yet
 
 Accounts and saved fields, agent tools over MCP, a connected AI chat (six tools are built), live groundwater, context and climate data, frost alert subscriptions, forecast checking, the developer page, boundary soil averaging and comparison with common schedules. Each has a file in `spec/features/`. Receipts are lost when the API restarts.
