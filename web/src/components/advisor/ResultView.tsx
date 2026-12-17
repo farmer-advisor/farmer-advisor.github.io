@@ -18,7 +18,7 @@ function DecisionCard({ advice }: { advice: Advice }) {
   const title = d.action === 'irrigate' ? `Irrigate ${fmt.depth(d.grossMm)} today` : d.action === 'skip' ? 'Skip irrigation today' : 'Watch the field today';
   return (
     <section className="card stack decision"><h2>{title}</h2>
-      {d.action === 'irrigate' && <p>{d.durationHours == null ? 'Add your application rate to see a run time.' : `Run the system for about ${hours(d.durationHours)}.`}</p>}
+      {d.action === 'irrigate' && <p className="lead">{d.durationHours == null ? 'Add your application rate to see a run time.' : `Run the system for about ${hours(d.durationHours)}.`}</p>}
       <p>{d.nextIrrigationDate ? `Next planned irrigation: ${shortDate(d.nextIrrigationDate)}.` : 'No irrigation is planned in the next 7 days if the forecast holds.'}</p>
       <p className="small muted">For today only. Calculate again tomorrow with new weather.</p>
       <div><Link to={`/receipts/${advice.receiptId}`}>Open the receipt</Link></div></section>

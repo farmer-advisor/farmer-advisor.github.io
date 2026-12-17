@@ -29,7 +29,7 @@ export function SetupWizard({ draft: d, onChange, onSubmit, onReset, busy }: Pro
     wrap(k, label, <input type={type} inputMode={type === 'text' && k !== 'name' ? 'decimal' : undefined} value={d[k]} onChange={(e) => set(k, e.target.value as never)} />, hint);
 
   return (
-    <form className="stack" onSubmit={next} noValidate>
+    <form className="stack wizard" onSubmit={next} noValidate>
       <ol className="steps">{STEPS.map((s, i) => <li key={s} className={i < step ? 'done' : ''} aria-current={i === step ? 'step' : undefined}><b>{i + 1}</b> {s}</li>)}</ol>
       {step === 0 && <><h2>Where is the field?</h2><LocationSearch onSelect={(p) => onChange({ ...d, lat: String(p.lat), lon: String(p.lon) })} />
         <div className="form-grid">{text('lat', 'Latitude')}{text('lon', 'Longitude')}{text('name', 'Field name (optional)')}{text('area', 'Area in hectares (optional)')}
@@ -52,7 +52,7 @@ export function SetupWizard({ draft: d, onChange, onSubmit, onReset, busy }: Pro
         <dt>System</dt><dd>{SYSTEMS[d.system]}{d.rate && `, ${d.rate} ${d.unit}/h`} <button type="button" className="btn" onClick={() => go(2)}>Edit system</button></dd>
         <dt>Records</dt><dd>{d.events.map(describe).join('; ') || 'None'} <button type="button" className="btn" onClick={() => go(3)}>Edit records</button></dd></dl>
         {Object.values(errors).map((m) => <p className="alert" key={m}>{m}</p>)}</>}
-      <div className="row between"><button type="button" className="btn" onClick={() => { onReset(); go(0); }}>Start over</button>
+      <div className="row between wizard-nav"><button type="button" className="btn" onClick={() => { onReset(); go(0); }}>Start over</button>
         <div className="row">{step > 0 && <button type="button" className="btn" onClick={() => go(step - 1)}>Back</button>}
           <button className="btn primary" disabled={busy || (step === 4 && Object.keys(errors).length > 0)}>{step === 4 ? (busy ? 'Calculating…' : 'Get recommendation') : 'Continue'}</button></div></div>
     </form>

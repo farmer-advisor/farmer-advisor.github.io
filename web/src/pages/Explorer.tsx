@@ -57,11 +57,12 @@ export default function Explorer() {
       <div className="map-side"><MapView point={point} wells={wells.sites} onSelect={select} /><div className="map-search"><LocationSearch onSelect={select} /></div></div>
       <div className="panel stack">
         {!point ? (
-          <div className="stack"><h1>Choose a point</h1><p>Click the map or search for a place.</p>
-            {saved.length > 0 && <><h3>Saved points</h3>{saved.map((p) => <div key={`${p.lat},${p.lon}`}><button type="button" className="btn num" onClick={() => select(p)}>{p.lat.toFixed(4)}, {p.lon.toFixed(4)}</button></div>)}</>}</div>
+          <div className="stack"><h1>Choose a point</h1><p className="muted">Click the map or search for a place in Finland. Soil, weather, groundwater and climate for that point appear here.</p>
+            <div><Link className="btn" to="/explore?lat=60.81000&lon=23.49000">Open the Jokioinen sample field</Link></div>
+            {saved.length > 0 && <><h3>Saved points</h3><div className="saved-list">{saved.map((p) => <button key={`${p.lat},${p.lon}`} type="button" className="btn num" onClick={() => select(p)}>{p.lat.toFixed(4)}, {p.lon.toFixed(4)}</button>)}</div></>}</div>
         ) : (
           <>
-            <div className="stack"><h1 className="num">{point.lat.toFixed(4)}, {point.lon.toFixed(4)}</h1>
+            <div className="panel-head"><h1 className="num">{Math.abs(point.lat).toFixed(4)}° {point.lat >= 0 ? "N" : "S"}, {Math.abs(point.lon).toFixed(4)}° {point.lon >= 0 ? "E" : "W"}</h1>
               <div className="row no-print">
                 <button type="button" className={`btn icon${isSaved ? ' primary' : ''}`} aria-pressed={isSaved} aria-label="Save this point" onClick={() => setSaved(isSaved ? saved.filter((p) => !same(p)) : [...saved, point])}><Star size={18} /></button>
                 <button type="button" className="btn icon" aria-label="Copy coordinates" onClick={() => navigator.clipboard.writeText(`${point.lat}, ${point.lon}`).then(() => setNotice('Coordinates copied.'), () => setNotice('Copying is blocked in this browser.'))}><Copy size={18} /></button>

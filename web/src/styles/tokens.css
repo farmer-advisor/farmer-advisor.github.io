@@ -1,23 +1,32 @@
-/* Original starter theme. Change these values to apply your own brand. */
+/* Field Advisor Finland theme.
+ * Colours are taken from a Finnish summer field: pine and spruce green, lake and rain blue,
+ * clay and peat browns, barley straw. Type is Schibsted Grotesk (SIL OFL 1.1, self-hosted via
+ * @fontsource-variable; the licence ships in node_modules/@fontsource-variable/schibsted-grotesk/LICENSE). */
 :root {
-  --font-display: ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, sans-serif;
-  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Schibsted Grotesk Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-body: "Schibsted Grotesk Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: ui-monospace, Menlo, Consolas, monospace;
-  --bg: #f4f7fa; --surface: #ffffff; --surface-2: #e8eef4;
-  --text: #12263a; --text-2: #42566a; --text-3: #5d7084;
-  --border: #cfdae5; --border-strong: #71859a;
-  --primary: #0a5a8a; --on-primary: #ffffff; --primary-soft: #dcebf5;
-  --notice: #8a4b00; --notice-soft: #fdf0dc;
-  --rain: #2f74c0; --irrigation: #0f8f8c; --et: #c2620d; --model: #5b4bb5; --soil: #8a6242; --stress: #bf2a3c; --reference: #71859a;
-  --r: 6px; --gap: 16px; --header: 60px;
+  --bg: #f5f4ef; --surface: #ffffff; --surface-2: #ebe9e1; --surface-3: #e0ddd2;
+  --text: #17211c; --text-2: #46524b; --text-3: #5f6a63;
+  --border: #dbd8ce; --border-strong: #7f877f;
+  --primary: #1d5a3c; --primary-hover: #164a31; --on-primary: #ffffff; --primary-soft: #dfeadf;
+  --notice: #7a4806; --notice-soft: #f5e8cf;
+  --rain: #2a67a3; --irrigation: #12807a; --et: #b65a12; --model: #3f5a8c; --soil: #87603e; --stress: #b0271f; --reference: #7f877f;
+  --straw: #d9b45a; --field: #5b8a3a;
+  --r: 8px; --r-lg: 14px; --gap: 16px; --header: 64px;
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px; --s-7: 48px; --s-8: 64px; --s-9: 96px;
+  --measure: 64ch; --container: 1200px;
+  --shadow: 0 1px 2px #17211c14, 0 8px 24px #17211c12;
   color-scheme: light;
 }
 :root[data-theme="dark"] {
-  --bg: #0c1622; --surface: #142233; --surface-2: #1d2f44;
-  --text: #e9f0f7; --text-2: #b7c6d5; --text-3: #94a7ba;
-  --border: #2a3f57; --border-strong: #6d849b;
-  --primary: #7cc4ee; --on-primary: #08202f; --primary-soft: #17364c;
-  --notice: #f0b866; --notice-soft: #33270f;
-  --rain: #6aa7ea; --irrigation: #3cbab6; --et: #f0974a; --model: #a99cf2; --soil: #c69a75; --stress: #f2808d; --reference: #8ba0b5;
+  --bg: #0f1411; --surface: #161d19; --surface-2: #1f2822; --surface-3: #29342d;
+  --text: #e7ece8; --text-2: #b4bfb7; --text-3: #95a198;
+  --border: #2b3830; --border-strong: #6c7b71;
+  --primary: #8ccfa4; --primary-hover: #a6dcb9; --on-primary: #0b2215; --primary-soft: #1c3527;
+  --notice: #e8b467; --notice-soft: #31260f;
+  --rain: #7db1e6; --irrigation: #4bc0b6; --et: #ee9f5c; --model: #9fb4e3; --soil: #c79e7b; --stress: #f0887e; --reference: #8a968d;
+  --straw: #c9a54e; --field: #7fae5c;
+  --shadow: 0 1px 2px #0006, 0 8px 24px #0005;
   color-scheme: dark;
 }

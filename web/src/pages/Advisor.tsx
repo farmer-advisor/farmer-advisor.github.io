@@ -34,18 +34,18 @@ export default function Advisor() {
     try { setResult(await post<AdviceResponse>('advisor/recommend', toRequest(draft))); } catch (e) { setError((e as Error).message); } finally { setBusy(false); }
   };
   if (result?.status === 'ok') {
-    return <div className="page stack"><div className="row between"><h1>{draft.name || 'Your field'}</h1>
+    return <div className="page stack"><div className="row between result-head"><h1>{draft.name || 'Your field'}</h1>
       <div className="row no-print"><button type="button" className="btn" onClick={() => setResult(undefined)}>Edit setup</button><button type="button" className="btn" disabled={busy} onClick={submit}>Calculate again</button></div></div>
       {error && <p className="alert error" role="alert">{error}</p>}<ResultView advice={result} /><ScenarioPanel request={toRequest(draft)} /></div>;
   }
   return (
-    <div className="page stack"><h1>Set up your field</h1>
+    <div className="page stack" style={{ maxWidth: 960, gap: 24 }}><div className="stack" style={{ gap: 8 }}><h1>Set up your field</h1><p className="muted">Five short steps. Your answers stay in this browser.</p></div>
       {STATIC_MODE && <div className="alert row between"><span>This online preview runs on sample data and can calculate one demo field.</span>
         <button type="button" className="btn primary" onClick={loadDemo}>Load the demo field</button></div>}
       <SetupWizard draft={draft} busy={busy} onChange={change} onSubmit={submit} onReset={() => { setParams({}, { replace: true }); setDraft({ ...EMPTY, unit: units === 'us' ? 'in' : 'mm' }); setResult(undefined); }} />
       {result?.status === 'needs_input' && result.missingInputs.map((m) => <p key={m.message} className="alert" role="alert">{m.message}</p>)}
       {result?.status === 'refused' && <p className="alert" role="alert">{result.message}</p>}
       {error && <p className="alert error" role="alert">{error}</p>}
-      <p className="small muted">Your setup is kept in this browser.</p></div>
+    </div>
   );
 }

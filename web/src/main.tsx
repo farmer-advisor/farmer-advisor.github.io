@@ -4,6 +4,7 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { AppShell } from './components/layout/AppShell';
 import { SettingsProvider } from './lib/settings';
 import { Fields, Home, Methods, NotFound } from './pages/StaticPages';
+import '@fontsource-variable/schibsted-grotesk/wght.css';
 import './styles/app.css';
 
 const Explorer = lazy(() => import('./pages/Explorer'));

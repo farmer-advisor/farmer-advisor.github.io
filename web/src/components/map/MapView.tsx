@@ -70,7 +70,7 @@ export function MapView({ point, wells, onSelect }: Props) {
 
   useEffect(() => {
     if (!point || !map.current) return;
-    const marker = new maplibregl.Marker({ color: '#c2620d' }).setLngLat([point.lon, point.lat]).addTo(map.current);
+    const marker = new maplibregl.Marker({ color: '#b65a12' }).setLngLat([point.lon, point.lat]).addTo(map.current);
     map.current.easeTo({ center: [point.lon, point.lat], zoom: Math.max(map.current.getZoom(), 9) });
     return () => { marker.remove(); };
   }, [point?.lat, point?.lon]);
@@ -78,7 +78,7 @@ export function MapView({ point, wells, onSelect }: Props) {
   useEffect(() => {
     const m = map.current;
     if (!m) return;
-    const dots = [...(stations.data?.stations ?? []).map((s) => ({ s, color: '#0a5a8a', what: 'Station' })), ...wells.map((s) => ({ s, color: '#0f8f8c', what: 'Well' }))];
+    const dots = [...(stations.data?.stations ?? []).map((s) => ({ s, color: '#2a67a3', what: 'Station' })), ...wells.map((s) => ({ s, color: '#12807a', what: 'Well' }))];
     const markers = dots.map(({ s, color, what }) => {
       const el = document.createElement('button');
       el.type = 'button';
@@ -105,8 +105,8 @@ export function MapView({ point, wells, onSelect }: Props) {
     }
     if (!m.getSource('boundary')) {
       m.addSource('boundary', { type: 'geojson', data: EMPTY });
-      m.addLayer({ id: 'boundary-fill', type: 'fill', source: 'boundary', paint: { 'fill-color': '#c2620d', 'fill-opacity': 0.2 } });
-      m.addLayer({ id: 'boundary-line', type: 'line', source: 'boundary', paint: { 'line-color': '#c2620d', 'line-width': 3 } });
+      m.addLayer({ id: 'boundary-fill', type: 'fill', source: 'boundary', paint: { 'fill-color': '#b65a12', 'fill-opacity': 0.2 } });
+      m.addLayer({ id: 'boundary-line', type: 'line', source: 'boundary', paint: { 'line-color': '#b65a12', 'line-width': 3 } });
     }
     (m.getSource('boundary') as GeoJSONSource).setData(boundaryShape(boundary));
   }, [styleVersion, layers.data, layerState, boundary]);

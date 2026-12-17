@@ -20,9 +20,9 @@ export function AppShell() {
   useEffect(() => { if (STATIC_MODE) manifest().then((m) => setAsOf(m.asOf), (e) => console.debug('[shell] no sample manifest', e)); }, []);
   return (
     <>
-      <a className="sr-only" href="#main">Skip to main content</a>
+      <a className="skip-link" href="#main">Skip to main content</a>
       <header className="header">
-        <Link className="brand" to="/">Field Advisor Finland</Link>
+        <Link className="brand" to="/">Field Advisor <span>Finland</span></Link>
         <nav className={open ? 'open' : ''} aria-label="Main">{LINKS.map(([to, label]) => <NavLink key={to} to={to}>{label}</NavLink>)}</nav>
         <button type="button" className="btn icon menu-btn" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)}><Menu size={18} /></button>
 
@@ -32,7 +32,8 @@ export function AppShell() {
         ? `Online preview with built-in synthetic sample data${asOf ? `, as of ${asOf}` : ''}. Map points use the nearest sample site. Not for real irrigation decisions.`
         : 'Synthetic sample data unless the server runs with live Finnish data. Not for real irrigation decisions yet.'}</div>
       <main id="main"><Outlet /></main>
-      {pathname !== '/explore' && <footer className="footer small muted">Decision support only. Check the field before you irrigate.</footer>}
+      {pathname !== '/explore' && <footer className="footer small muted"><div><span>Decision support only. Check the field before you irrigate.</span>
+        <span className="row" style={{ gap: 20 }}><Link to="/methods">Methods</Link><a href="https://github.com/farmer-advisor/farmer-advisor.github.io">Source code</a></span></div></footer>}
       <ChatPanel />
     </>
   );
