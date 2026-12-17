@@ -30,7 +30,7 @@ An analogy for the soil choice: a national soil map is like a weather forecast f
 | FMI forecast WFS (`fmi::forecast::edited::weather::scandinavia::point::simple`, HARMONIE fallback) | 7-day forecast, frost nights | Parameter names need one live check | CC BY 4.0 |
 | MML geocoding (Pelias) | Place search | Needs `MML_API_KEY`; offline gazetteer otherwise | CC BY 4.0 |
 | GTK soil WFS | Soil class when the grower does not know it | Layer name needs one live check (`GTK_SOIL_LAYER`) | GTK open licence |
-| SYKE, Luke, Ruokavirasto, Tilastokeskus, Traficom | Groundwater, crop statistics, field parcels, drone rules | Planned in the national connectors work | various |
+| Ruokavirasto, Syke, Luke, Tilastokeskus, Traficom | Field parcels, river levels and flow, regional yields, input prices, drone zones | Connected (live mode); see [national-sources.md](national-sources.md) | CC BY 4.0 (Traficom: own terms) |
 | Copernicus, ECMWF, JRC, ESDAC, EUMETSAT | Satellite vegetation, reanalysis, drought, soil hydraulics | Planned in the European connectors work | various |
 
 The cloud machine that built this could not reach Finnish hosts, so no live response has been seen yet. Run the check below once on your own machine.

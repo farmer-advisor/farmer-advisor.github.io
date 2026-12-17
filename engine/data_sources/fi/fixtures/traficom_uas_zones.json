@@ -1,0 +1,154 @@
+{
+ "title": "UAS-ilmatilavyöhykkeet",
+ "description": "",
+ "features": [
+  {
+   "identifier": "EFOUUAS",
+   "country": "FIN",
+   "name": "UAS-ilmatilavyöhyke Oulu",
+   "type": "COMMON",
+   "restriction": "REQ_AUTHORISATION",
+   "reason": [
+    "AIR_TRAFFIC"
+   ],
+   "applicability": [
+    {
+     "permanent": "YES"
+    }
+   ],
+   "zoneAuthority": [
+    {
+     "name": "Traficom"
+    }
+   ],
+   "extendedProperties": {
+    "exceptionPermit": "Lento sallittu lennonjohdon luvalla."
+   },
+   "geometry": [
+    {
+     "upperLimit": 120,
+     "lowerLimit": 0,
+     "uomDimensions": "M",
+     "upperVerticalReference": "AGL",
+     "lowerVerticalReference": "AGL",
+     "horizontalProjection": {
+      "type": "Polygon",
+      "coordinates": [
+       [
+        [
+         25.3,
+         64.95
+        ],
+        [
+         25.4,
+         64.95
+        ],
+        [
+         25.4,
+         65.05
+        ],
+        [
+         25.3,
+         65.05
+        ],
+        [
+         25.3,
+         64.95
+        ]
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "identifier": "EFTESTP",
+   "country": "FIN",
+   "name": "Test prohibited circle",
+   "type": "COMMON",
+   "restriction": "PROHIBITED",
+   "reason": [
+    "SENSITIVE"
+   ],
+   "applicability": [
+    {
+     "permanent": "YES"
+    }
+   ],
+   "zoneAuthority": [
+    {
+     "name": "Traficom"
+    }
+   ],
+   "extendedProperties": {},
+   "geometry": [
+    {
+     "upperLimit": 500,
+     "lowerLimit": 0,
+     "uomDimensions": "FT",
+     "upperVerticalReference": "AGL",
+     "lowerVerticalReference": "AGL",
+     "horizontalProjection": {
+      "type": "Circle",
+      "center": [
+       25.41,
+       64.81
+      ],
+      "radius": 300
+     }
+    }
+   ]
+  },
+  {
+   "identifier": "EFHIGH",
+   "country": "FIN",
+   "name": "High floor zone",
+   "type": "COMMON",
+   "restriction": "PROHIBITED",
+   "reason": [],
+   "applicability": [
+    {
+     "permanent": "YES"
+    }
+   ],
+   "zoneAuthority": [],
+   "extendedProperties": {},
+   "geometry": [
+    {
+     "upperLimit": 2000,
+     "lowerLimit": 1000,
+     "uomDimensions": "FT",
+     "upperVerticalReference": "AMSL",
+     "lowerVerticalReference": "AMSL",
+     "horizontalProjection": {
+      "type": "Polygon",
+      "coordinates": [
+       [
+        [
+         25.3,
+         64.95
+        ],
+        [
+         25.4,
+         64.95
+        ],
+        [
+         25.4,
+         65.05
+        ],
+        [
+         25.3,
+         65.05
+        ],
+        [
+         25.3,
+         64.95
+        ]
+       ]
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

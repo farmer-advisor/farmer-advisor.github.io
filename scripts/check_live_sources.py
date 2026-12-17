@@ -13,7 +13,7 @@ import os
 import traceback
 from datetime import date, timedelta
 
-from data_sources.fi import fmi, gtk, http, mml
+from data_sources.fi import fmi, gtk, http, luke, mml, ruokavirasto, statfi, syke, traficom
 
 
 def check(name, fn):
@@ -29,6 +29,14 @@ def check(name, fn):
         if os.getenv("FIELD_DEBUG") == "1":
             traceback.print_exc()
         return False
+
+
+def national(res):
+    """The national connectors return a SourceResult instead of raising. Raise here so check() reports it."""
+    if not res.ok:
+        raise RuntimeError(f"{res.error['message']} | url={res.error.get('url')} | hint={res.error.get('hint')}")
+    data = res.data
+    return data[:3] if isinstance(data, list) else data
 
 
 def describe(query_id: str) -> str:
@@ -51,6 +59,16 @@ def main():
         "FMI point forecast": check("FMI point forecast", lambda: fmi.point_forecast(a.lat, a.lon)[:3]),
         "MML geocoding": check("MML geocoding", lambda: mml.search("Jokioinen")[:3]),
         "GTK soil": check("GTK soil", lambda: gtk.soil_at(a.lat, a.lon)),
+        "Ruokavirasto parcel": check("Ruokavirasto parcel", lambda: national(
+            ruokavirasto.RuokavirastoConnector().parcel_at(a.lat, a.lon))),
+        "Traficom UAS zones": check("Traficom UAS zones", lambda: national(
+            traficom.TraficomConnector().check_point(a.lat, a.lon))),
+        "Syke hydrology": check("Syke hydrology", lambda: national(
+            syke.SykeConnector().nearest_stations(a.lat, a.lon, limit=3, series="Virtaama"))),
+        "Luke regional yields": check("Luke regional yields", lambda: national(
+            luke.LukeConnector().crop_yields("SSS", ["barley"]))),
+        "Statistics Finland input prices": check("Statistics Finland input prices", lambda: national(
+            statfi.StatFinConnector().input_price_index(["fertilisers"], 2))),
     }
     if not results["FMI point forecast"]:
         print("\nForecast query description, to check parameter names:")

@@ -1,0 +1,67 @@
+{
+ "columns": [
+  {
+   "code": "Vuosinelj\u00e4nnes",
+   "text": "Quarter",
+   "type": "t"
+  },
+  {
+   "code": "Hy\u00f6dyke",
+   "text": "Commodity",
+   "type": "d"
+  },
+  {
+   "code": "Tiedot",
+   "text": "Information",
+   "type": "d"
+  },
+  {
+   "code": "ttohi",
+   "text": "value",
+   "type": "c"
+  }
+ ],
+ "comments": [],
+ "data": [
+  {
+   "key": [
+    "2025Q2",
+    "205000",
+    "pisteluku"
+   ],
+   "values": [
+    "231.4"
+   ]
+  },
+  {
+   "key": [
+    "2025Q2",
+    "205000",
+    "nelj_muutos"
+   ],
+   "values": [
+    "..."
+   ]
+  },
+  {
+   "key": [
+    "2025Q3",
+    "205000",
+    "pisteluku"
+   ],
+   "values": [
+    "228.9"
+   ]
+  },
+  {
+   "key": [
+    "2025Q3",
+    "205000",
+    "nelj_muutos"
+   ],
+   "values": [
+    "-1.1"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,64 @@
+{
+ "title": "Index of purchase prices of the means of agricultural production (2000=100), quarterly data, 1995Q1-2025Q3",
+ "variables": [
+  {
+   "code": "Vuosinelj\u00e4nnes",
+   "text": "Quarter",
+   "values": [
+    "2025Q1",
+    "2025Q2",
+    "2025Q3"
+   ],
+   "valueTexts": [
+    "2025Q1",
+    "2025Q2",
+    "2025Q3"
+   ],
+   "time": true
+  },
+  {
+   "code": "Hy\u00f6dyke",
+   "text": "Commodity",
+   "values": [
+    "200000",
+    "201000",
+    "202000",
+    "203000",
+    "204000",
+    "205000",
+    "206000",
+    "207000",
+    "208000",
+    "209000",
+    "210000",
+    "211000"
+   ],
+   "valueTexts": [
+    "Goods and services currently consumed in agriculture",
+    "Seeds and planting stock",
+    "Energy, lubricants",
+    "Electricity",
+    "Fuels",
+    "Fertilisers and soil improvers",
+    "Straight fertilisers",
+    "Compound fertilisers",
+    "Plant protection products",
+    "Veterinary expenses",
+    "Animal feedingstuffs",
+    "Maintenance of materials"
+   ]
+  },
+  {
+   "code": "Tiedot",
+   "text": "Information",
+   "values": [
+    "pisteluku",
+    "nelj_muutos"
+   ],
+   "valueTexts": [
+    "Index (2000=100)",
+    "Quarterly change (%)"
+   ]
+  }
+ ]
+}
