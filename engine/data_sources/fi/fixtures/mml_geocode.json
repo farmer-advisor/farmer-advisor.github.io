@@ -1,0 +1,33 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     22.84,
+     62.79
+    ]
+   },
+   "properties": {
+    "label": "Seinäjoki, Seinäjoki",
+    "name": "Seinäjoki",
+    "label:municipality": "Seinäjoki"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     287881.7123368898,
+     6969044.589791696
+    ]
+   },
+   "properties": {
+    "name": "Seinäjoki (TM35FIN)"
+   }
+  }
+ ]
+}

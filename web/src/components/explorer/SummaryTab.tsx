@@ -15,14 +15,17 @@ export function SummaryTab({ load, open }: { load: Loads; open: (t: TabId) => vo
   return (
     <div className="tiles">
       {part('soil', load.soil, (d) => <>
-        <StatCard label="Main soil" value={d.mapUnits[0]?.components[0]?.name ?? 'n/a'} note={d.mapUnits[0]?.drainageClass} kind="mapped" onOpen={() => open('soil')} />
-        <StatCard label="Water the root zone holds" value={fmt.depth(d.rootZone.availableWaterMm.rep)} note={`Top ${fmt.depth(d.rootZone.depthCm * 10)}`} kind="mapped" onOpen={() => open('soil')} /></>)}
+        <StatCard label="Soil class" value={d.soilClass?.label ?? 'Not known'} note={d.soilClass ? `${d.soilClass.nameFi} (${d.soilClass.code})` : 'Use your soil test result'} kind="mapped" onOpen={() => open('soil')} />
+        {d.rootZone && <StatCard label="Water the root zone holds" value={fmt.depth(d.rootZone.availableWaterMm.rep)} note={`Top ${d.rootZone.depthCm} cm`} kind="mapped" onOpen={() => open('soil')} />}</>)}
       {part('weather', load.weather, (d) => <>
         <StatCard label={`Rain, last ${d.totals.daysInPeriod} days`} value={fmt.depth(d.totals.rainMm)} note={d.primaryStation.name} kind="observed" onOpen={() => open('weather')} />
-        <StatCard label={`Reference ET, last ${d.totals.daysInPeriod} days`} value={fmt.depth(d.totals.etoFao56Mm)} note="FAO-56" kind="derived" onOpen={() => open('weather')} /></>)}
-      {part('forecast', load.forecast, (d) => <StatCard label={`Expected rain, next ${d.days.length} days`} value={fmt.depth(d.days.reduce((s, x) => s + x.qpfMm, 0))} kind="forecast" onOpen={() => open('weather')} />)}
-      {part('groundwater', load.groundwater, (d) => <StatCard label="Depth to water, nearest well" value={d.wells[0] ? fmt.length(d.wells[0].latest.depthToWaterM) : 'No wells'} note={d.wells[0]?.site.name} kind="observed" onOpen={() => open('groundwater')} />)}
-      {part('context', load.context, (d) => <StatCard label="Area in drought (D1 or worse)" value={`${d.drought.categoriesPct.D1}%`} note={d.drought.area} kind="mapped" onOpen={() => open('context')} />)}
+        <StatCard label={`Reference ET, last ${d.totals.daysInPeriod} days`} value={fmt.depth(d.totals.etoFao56Mm)} note="FAO-56" kind="derived" onOpen={() => open('weather')} />
+        <StatCard label="Effective temperature sum" value={`${d.season.effectiveTemperatureSumDegC} °C days`} note="Since 1 January, above 5 °C" kind="derived" onOpen={() => open('weather')} /></>)}
+      {part('forecast', load.forecast, (d) => <>
+        <StatCard label={`Expected rain, next ${d.days.length} days`} value={fmt.depth(d.days.reduce((s, x) => s + x.qpfMm, 0))} kind="forecast" onOpen={() => open('weather')} />
+        <StatCard label="Frost nights in the forecast" value={String(d.frost.length)} note={d.frost[0] ? `First: ${d.frost[0].date}` : 'None'} kind="forecast" onOpen={() => open('weather')} /></>)}
+      {part('groundwater', load.groundwater, (d) => <StatCard label="Depth to water, nearest tube" value={d.wells[0] ? fmt.length(d.wells[0].latest.depthToWaterM) : 'No wells'} note={d.wells[0]?.site.name} kind="observed" onOpen={() => open('groundwater')} />)}
+      {part('context', load.context, (d) => <StatCard label="Drought level" value={d.drought.level} note={`Soil moisture anomaly ${d.drought.soilMoistureAnomaly}`} kind="mapped" onOpen={() => open('context')} />)}
       {part('climate', load.climate, (d) => <StatCard label="Rain this year against normal" value={d.yearToDate.pctOfNormal == null ? 'n/a' : `${d.yearToDate.pctOfNormal}%`} kind="derived" onOpen={() => open('climate')} />)}
     </div>
   );

@@ -13,6 +13,7 @@ from .domain import (DEFAULT_EFFICIENCY, SUPPORTED_SYSTEMS, DayWeather, FieldCon
                      Refused, SoilProfile)
 from .evapotranspiration import CROPS, crop_coefficient
 from .planner import allowed_net_depths, plan
+from .soils import soil_class
 
 log = logging.getLogger(__name__)
 
@@ -57,9 +58,20 @@ def prepare(config: FieldConfig, events: list, soil: SoilProfile, history: list[
         notes.append(f"Efficiency not given; used {efficiency:.0%} for {irr.system}.")
     if irr.applicationRate is None:
         notes.append("No application rate given, so run time is not calculated.")
-    awc = config.soil.availableWater.value if config.soil.availableWater else soil.awc_mm_per_mm
-    depth = config.soil.rootDepth.mm if config.soil.rootDepth else soil.root_depth_mm
     crop = CROPS[config.crop]
+    if config.soil.soilClass:
+        # The grower's soil test class beats the mapped soil, which describes the field only roughly.
+        sc = soil_class(config.soil.soilClass)
+        soil = SoilProfile(awc_mm_per_mm=sc.awc_mm_per_mm, root_depth_mm=sc.max_root_mm,
+                           field_capacity_pct=sc.fc_pct, hydrologic_group=sc.hydrologic_group)
+        notes.append(f"Soil water from texture class {sc.label} ({sc.code_fi}): "
+                     f"{sc.awc_mm_per_mm * 1000:.0f} mm per metre.")
+    awc = config.soil.availableWater.value if config.soil.availableWater else soil.awc_mm_per_mm
+    if config.soil.rootDepth:
+        depth = config.soil.rootDepth.mm
+    else:
+        depth = min(crop.root_depth_mm, soil.root_depth_mm)
+        notes.append(f"Root zone {depth / 10:.0f} cm, the smaller of the crop's rooting depth and the soil's limit.")
     taw = awc * depth
     raw = crop.p * taw
     cn = curve_number(soil.hydrologic_group)

@@ -18,27 +18,30 @@ export interface Horizon {
   name: string; topCm: number; bottomCm: number; texture: string; sandPct: number | null; siltPct: number | null;
   clayPct: number | null; ph: number | null; awcCmCm: { low: number | null; rep: number | null; high: number | null };
 }
-export interface SoilComponent { name: string; pct: number; drainageClass: string; hydrologicGroup: string; slopePct: number; horizons: Horizon[] }
+export interface SoilClassInfo { id: string; label: string; nameFi: string; code: string; awcMmPerM: number }
 export interface SoilData {
-  mapUnits: { mukey: string; symbol: string; name: string; drainageClass: string; hydrologicGroup: string; components: SoilComponent[] }[];
-  rootZone: { depthCm: number; limitedBy: string | null; availableWaterMm: { low: number; rep: number; high: number } };
-  statements: Statement[];
+  soilClass: (SoilClassInfo & { fieldCapacityPctVol: number; wiltingPointPctVol: number; hydrologicGroup: string }) | null;
+  rootZone: { depthCm: number; limitedBy: string | null; availableWaterMm: { low: number; rep: number; high: number } } | null;
+  classes: SoilClassInfo[]; statements: Statement[];
 }
 export interface WeatherData {
   stations: Station[]; primaryStation: Station; period: { start: string; end: string }; daily: Series[];
-  totals: { rainMm: number; radarRainMm: number; etoFao56Mm: number; daysWithData: number; daysInPeriod: number };
+  totals: { rainMm: number; etoFao56Mm: number; daysWithData: number; daysInPeriod: number };
+  season: { effectiveTemperatureSumDegC: number; baseC: number; thermalGrowingSeasonStart: string | null };
   statements: Statement[];
 }
-export interface ForecastDay { date: string; tMaxC: number; tMinC: number; popPct: number; qpfMm: number; fretMm: number }
-export interface ForecastData { issuedAt: string; alerts: { headline?: string }[]; days: ForecastDay[]; statements: Statement[] }
+export interface ForecastDay { date: string; tMaxC: number; tMinC: number; popPct: number | null; qpfMm: number; fretMm: number | null }
+export interface FrostNight { date: string; tMinC: number; level: 'damaging' | 'likely' | 'possible' }
+export interface ForecastData { issuedAt: string; alerts: { headline?: string }[]; frost: FrostNight[]; days: ForecastDay[]; statements: Statement[] }
 export interface Well {
   site: Station; wellDepthM: number; aquifer: string; change30dM: number; series: Series;
   latest: { date: string; depthToWaterM: number; approval: string };
 }
 export interface GroundwaterData { searchRadiusKm: number; wells: Well[]; statements: Statement[] }
 export interface ContextData {
-  floodZone: { zone: string; specialFloodHazardArea: boolean }; protectedArea: { inside: boolean; name: string | null };
-  drought: { mapDate: string; area: string; categoriesPct: Record<string, number> }; statements: Statement[];
+  groundwaterArea: { inside: boolean; name: string | null; class: string | null }; natura2000: { inside: boolean; name: string | null };
+  floodRisk: { inside: boolean; returnPeriodYears: number | null };
+  drought: { date: string; soilMoistureAnomaly: number; level: string }; statements: Statement[];
 }
 export interface ClimateData {
   monthly: { month: number; normalMm: number; thisYearMm: number | null; lastYearMm: number }[];
@@ -50,13 +53,23 @@ export interface ExplorerData {
 
 export interface Depth { value: number; unit: 'in' | 'mm' }
 export interface FieldConfig {
-  name?: string; location: Point; crop: 'snap_bean' | 'bell_pepper'; plantingDate: string; expectedEndDate?: string; areaAcres?: number;
+  name?: string; location: Point; crop: CropId; plantingDate: string; expectedEndDate?: string; areaHa?: number;
   irrigation: {
     system: string; applicationRate?: { value: number; unit: 'in/h' | 'mm/h' }; efficiencyPct?: number; maxHoursPerDay?: number;
     minEventMinutes?: number; blockedWeekdays: number[]; mulch: 'none' | 'plastic'; wettedPct?: number;
   };
-  soil: { rootDepth?: Depth; availableWater?: { value: number; unit: 'in/in' }; shallowWaterTable?: boolean };
+  soil: { soilClass?: string; rootDepth?: Depth; availableWater?: { value: number; unit: 'in/in' }; shallowWaterTable?: boolean };
 }
+export type CropId = 'potato' | 'strawberry' | 'carrot' | 'onion' | 'cabbage' | 'spring_barley' | 'spring_wheat' | 'oats';
+export const CROPS: Record<CropId, string> = {
+  potato: 'Potato', strawberry: 'Strawberry', carrot: 'Carrot', onion: 'Onion', cabbage: 'Cabbage',
+  spring_barley: 'Spring barley', spring_wheat: 'Spring wheat', oats: 'Oats',
+};
+/** Texture classes from the Finnish soil fertility test (viljavuustutkimus). Mirrors engine/fieldwater/soils.py. */
+export const SOIL_CLASSES: Record<string, string> = {
+  sand: 'Sand (Hk)', coarse_fine_sand: 'Coarse fine sand (KHt)', fine_fine_sand: 'Fine fine sand (HHt)', silt: 'Silt (Hs)',
+  clay_silt: 'Silty clay (HsS)', clay: 'Clay (AS)', moraine: 'Till, moraine (Mr)', mull: 'Mull (Mm)', peat: 'Peat (Tvs)',
+};
 export type FieldEvent =
   | { kind: 'irrigation'; date: string; depth?: Depth; durationHours?: number }
   | { kind: 'rain'; date: string; depth: Depth }

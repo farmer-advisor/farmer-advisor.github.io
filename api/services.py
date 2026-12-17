@@ -1,20 +1,42 @@
 """Everything the API and the agent tools need from the outside world, in one place.
 
-Swap LocalServices for a class that uses real providers and a database. Nothing else has to change.
+The data comes from datasource.current() (sample or live). Receipts are kept in memory; replace
+self.receipts with a database table for production.
 """
 from __future__ import annotations
 
+import logging
 from datetime import date, timedelta
 from typing import Callable
 
+import datasource
 import explorer
-import sample_data as sample
 from fieldwater import receipts
 from fieldwater.advisor import Prepared, prepare
-from fieldwater.domain import FieldConfig, NeedsInput, Options, Refused
+from fieldwater.domain import DayWeather, FieldConfig, NeedsInput, Options, Refused, SoilProfile
+from fieldwater.soils import soil_class
 
+log = logging.getLogger("services")
 HISTORY_DAYS = 120
-METHODS = ["FAO-56 Penman-Monteith", "FAO-56 root-zone balance", "Dynamic programming", "Monte Carlo"]
+METHODS = ["FAO-56 Penman-Monteith (missing-data procedure)", "FAO-56 root-zone balance", "Dynamic programming",
+           "Monte Carlo"]
+# Irrigation advice runs while crops can be in the field. ASSUMPTION: 15 April to 15 October covers
+# southern Finland; in Lapland the real season is shorter and the planting date limits it anyway.
+SEASON = ((4, 15), (10, 15))
+
+
+def in_season(day: date) -> bool:
+    return SEASON[0] <= (day.month, day.day) <= SEASON[1]
+
+
+def to_weather(rows: list[dict]) -> list[DayWeather]:
+    out = []
+    for r in rows:
+        if r.get("et0") is None:
+            continue  # a day without temperatures; prepare() asks for it if it matters
+        out.append(DayWeather(date=r["date"], et0_mm=r["et0"], rain_mm=r.get("rain") or 0.0, pop_pct=r.get("pop"),
+                              tmin_c=r.get("tmin"), tmax_c=r.get("tmax"), snow_cm=r.get("snow")))
+    return out
 
 
 class LocalServices:
@@ -22,35 +44,78 @@ class LocalServices:
         self.today = today
         self.receipts: dict[str, dict] = {}  # Lost on restart. Replace with a database table.
 
+    @property
+    def source(self):
+        return datasource.current()
+
     def covered(self, lat: float, lon: float) -> bool:
-        return sample.covered(lat, lon)
+        return self.source.covered(lat, lon)
 
     def find_places(self, query: str) -> list[dict]:
-        return [{"label": n, "lat": a, "lon": b} for n, a, b in sample.PLACES if query.lower() in n.lower()]
+        return self.source.places(query)
 
     def explorer_sections(self, lat: float, lon: float) -> dict[str, Callable[[], dict]]:
         """Section name -> function, so one failing provider does not stop the others."""
+        explorer.today = self.today
         return {
             "soil": lambda: explorer.soil(lat, lon), "weather": lambda: explorer.weather(lat, lon, None, None),
             "forecast": lambda: explorer.forecast(lat, lon), "groundwater": lambda: explorer.groundwater(lat, lon, 15),
             "context": lambda: explorer.context(lat, lon), "climate": lambda: explorer.climate(lat, lon),
         }
 
+    def season_status(self, lat: float, lon: float, crop: str | None) -> dict:
+        """Effective temperature sum so far this year, and frost nights in the forecast."""
+        from fieldwater.evapotranspiration import CROPS
+        from fieldwater.season import effective_temperature_sum, frost_nights, thermal_growing_season_start
+        today = self.today()
+        jan1 = date(today.year, 1, 1)
+        past = to_weather(self.source.daily(lat, lon, jan1, today - timedelta(days=1))["days"]) if today > jan1 else []
+        ahead = self.source.forecast(lat, lon, today, 7)
+        damage = CROPS[crop].frost_damage_c if crop else -1.0
+        begin = thermal_growing_season_start(past)
+        return {"effectiveTemperatureSumDegC": round(effective_temperature_sum(past)),
+                "thermalGrowingSeasonStart": begin.isoformat() if begin else None,
+                "frostNights": frost_nights(to_weather(ahead["days"]), damage), "frostDamageC": damage,
+                "sample": self.source.mode == "sample"}
+
+    def engine_soil(self, config: FieldConfig) -> SoilProfile:
+        if config.soil.soilClass:
+            sc = soil_class(config.soil.soilClass)  # advisor.prepare applies it; this is only the fallback
+        else:
+            found = self.source.soil(config.location.lat, config.location.lon)["soilClass"]
+            if not found and not config.soil.availableWater:
+                raise NeedsInput([{"field": "soil.soilClass", "message":
+                                   "Which soil texture class does the field's soil test report give (for example "
+                                   "fine fine sand, silt or clay)?"}])
+            sc = soil_class(found or "moraine")
+        return SoilProfile(awc_mm_per_mm=sc.awc_mm_per_mm, root_depth_mm=sc.max_root_mm,
+                           field_capacity_pct=sc.fc_pct, hydrologic_group=sc.hydrologic_group)
+
     def prepare_field(self, config: FieldConfig, events: list, options: Options) -> Prepared:
         loc, today = config.location, self.today()
         if not self.covered(loc.lat, loc.lon):
-            raise Refused("This location is outside the covered region.")
-        first = today - timedelta(days=HISTORY_DAYS)
+            raise Refused("This location is outside Finland, the covered region.")
+        if not in_season(today):
+            raise Refused("Irrigation advice runs from 15 April to 15 October, while crops are in the field.")
+        if config.expectedEndDate and today > config.expectedEndDate:
+            raise Refused("The crop's expected end date has passed.")
+        first = max(today - timedelta(days=HISTORY_DAYS), config.plantingDate - timedelta(days=7))
         anchors = [e.date for e in events if e.kind in ("wetted", "soil_moisture") and e.date < today]
-        if anchors and max(anchors) < first:
+        if anchors and max(anchors) < today - timedelta(days=HISTORY_DAYS):
             raise NeedsInput([{"field": "events", "message":
                                f"The last soil-water record is older than {HISTORY_DAYS} days. Add a more recent one."}])
-        return prepare(config, events, sample.engine_soil(loc.lat, loc.lon),
-                       sample.engine_weather(first, today - timedelta(days=1), loc.lat, loc.lon),
-                       sample.engine_weather(today, today + timedelta(days=6), loc.lat, loc.lon), today, options)
+        if anchors:
+            first = min(first, min(anchors))
+        history = self.source.daily(loc.lat, loc.lon, first, today - timedelta(days=1))["days"]
+        ahead = self.source.forecast(loc.lat, loc.lon, today, options.horizonDays)["days"]
+        log.debug("prepare_field history=%d forecast=%d", len(history), len(ahead))
+        return prepare(config, events, self.engine_soil(config), to_weather(history), to_weather(ahead), today, options)
 
     def issue_receipt(self, inputs: dict, result: dict) -> str:
-        receipt = receipts.seal(inputs, result, [sample.provenance("Sample soil and weather")], METHODS)
+        src = self.source
+        sources = ([datasource.sample_provenance("Sample soil and weather")] if src.mode == "sample" else
+                   [{"source": "FMI", "dataset": "Daily observations and point forecast", "license": "CC BY 4.0"}])
+        receipt = receipts.seal(inputs, result, sources, METHODS)
         self.receipts[receipt["body"]["id"]] = receipt
         return receipt["body"]["id"]
 

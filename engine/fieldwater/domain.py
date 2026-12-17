@@ -7,10 +7,20 @@ from typing import Annotated, Literal, Optional, Union
 from pydantic import BaseModel, ConfigDict, Field
 
 MM_PER_INCH = 25.4
-SUPPORTED_SYSTEMS = {"drip", "overhead_sprinkler", "center_pivot"}
+SUPPORTED_SYSTEMS = {"drip", "overhead_sprinkler", "traveller_gun", "center_pivot"}
 
 # Default application efficiency (%). ASSUMPTION: typical textbook values, confirm locally.
-DEFAULT_EFFICIENCY = {"drip": 90.0, "overhead_sprinkler": 75.0, "center_pivot": 85.0}
+# A travelling gun (sadetuskone with a big-gun nozzle) is the common system for Finnish potato fields;
+# wind drift makes it the least efficient of the four.
+DEFAULT_EFFICIENCY = {"drip": 90.0, "overhead_sprinkler": 75.0, "traveller_gun": 70.0, "center_pivot": 85.0}
+
+# Crops with crop coefficients in evapotranspiration.CROPS. Keep the two lists in step.
+CropId = Literal["potato", "strawberry", "carrot", "onion", "cabbage", "spring_barley", "spring_wheat", "oats"]
+
+# Finnish soil texture classes as used in the national soil fertility test (viljavuustutkimus).
+# Hydraulic values for each class are in soils.py.
+SoilClassId = Literal["sand", "coarse_fine_sand", "fine_fine_sand", "silt", "clay_silt", "clay",
+                      "moraine", "mull", "peat"]
 
 
 class Strict(BaseModel):
@@ -51,7 +61,8 @@ class Polygon(Strict):
 
 
 class Irrigation(Strict):
-    system: Literal["drip", "overhead_sprinkler", "center_pivot", "micro_sprinkler", "seepage", "other"]
+    system: Literal["drip", "overhead_sprinkler", "traveller_gun", "center_pivot", "micro_sprinkler",
+                    "seepage", "subsurface_drainage", "other"]
     applicationRate: Optional[Rate] = None
     efficiencyPct: Optional[float] = Field(default=None, ge=30, le=100)
     maxHoursPerDay: Optional[float] = Field(default=None, gt=0, le=24)
@@ -62,6 +73,7 @@ class Irrigation(Strict):
 
 
 class SoilOverride(Strict):
+    soilClass: Optional[SoilClassId] = None  # from the farm's soil test report, if the grower knows it
     rootDepth: Optional[Depth] = None
     availableWater: Optional[AvailableWater] = None
     shallowWaterTable: Optional[bool] = None
@@ -71,13 +83,13 @@ class FieldConfig(Strict):
     name: Optional[str] = Field(default=None, max_length=80)
     location: Location
     boundary: Optional[Polygon] = None
-    areaAcres: Optional[float] = Field(default=None, gt=0, le=100_000)
-    crop: Literal["snap_bean", "bell_pepper"]
+    areaHa: Optional[float] = Field(default=None, gt=0, le=10_000)
+    crop: CropId
     plantingDate: date
     expectedEndDate: Optional[date] = None
     irrigation: Irrigation
     soil: SoilOverride = SoilOverride()
-    weatherStationId: Optional[str] = None
+    weatherStationId: Optional[str] = None  # FMI station id (fmisid), if the grower prefers one
 
 
 class IrrigationEvent(Strict):
@@ -129,6 +141,9 @@ class DayWeather(Strict):
     et0_mm: float = Field(ge=0)
     rain_mm: float = Field(ge=0)
     pop_pct: Optional[float] = None  # forecast days only
+    tmin_c: Optional[float] = None   # for frost checks and the effective temperature sum
+    tmax_c: Optional[float] = None
+    snow_cm: Optional[float] = None
 
 
 class NeedsInput(Exception):

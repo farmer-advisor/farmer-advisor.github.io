@@ -41,11 +41,11 @@ The result uses the shared format in [../03-tool-contract.md](../03-tool-contrac
 {
   "field": {
     "location": {
-      "lat": 28.1,
-      "lon": -81.7
+      "lat": 60.81,
+      "lon": 23.49
     },
-    "crop": "snap_bean",
-    "plantingDate": "2026-11-01",
+    "crop": "potato",
+    "plantingDate": "2026-05-20",
     "irrigation": {
       "system": "drip",
       "applicationRate": {
@@ -57,7 +57,7 @@ The result uses the shared format in [../03-tool-contract.md](../03-tool-contrac
   "records": [
     {
       "kind": "wetted",
-      "date": "2026-12-11"
+      "date": "2026-07-11"
     }
   ]
 }

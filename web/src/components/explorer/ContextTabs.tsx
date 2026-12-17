@@ -32,7 +32,7 @@ export function GroundwaterTab({ load, radius, setRadius }: { load: Loaded<Secti
   return (
     <div className="stack">
       <Segmented label="Search radius" value={radius} onChange={setRadius} options={['10', '25', '50'].map((r) => ({ value: r, label: fmt.distance(Number(r)) }))} />
-      <p className="alert">A well shows the aquifer at the well. It is not the water table under your field.</p>
+      <p className="alert">A groundwater tube shows the aquifer at the tube. It is not the water table under your field.</p>
       <DataSection name="groundwater" load={load}>{(d) => <>{d.wells.length ? d.wells.map((w) => <WellCard key={w.site.id} well={w} />) : <p>No wells in this radius. Try a larger one.</p>}<Statements items={d.statements} /></>}</DataSection>
     </div>
   );
@@ -40,11 +40,10 @@ export function GroundwaterTab({ load, radius, setRadius }: { load: Loaded<Secti
 
 export const ContextTab = ({ data }: { data: ContextData }) => (
   <div className="stack"><div className="tiles">
-    <StatCard label="Flood zone" value={data.floodZone.zone} note={data.floodZone.specialFloodHazardArea ? 'Inside a special flood hazard area' : 'Outside special flood hazard areas'} kind="mapped" />
-    <StatCard label="Protected water area" value={data.protectedArea.inside ? data.protectedArea.name ?? 'Inside' : 'Not inside'} kind="mapped" /></div>
-    <section className="card stack"><h3>Drought in {data.drought.area}</h3>
-      {Object.entries(data.drought.categoriesPct).map(([k, v]) => <div className="drought num" key={k}><span>{k === 'none' ? 'None' : k}</span><div className="bar"><i style={{ width: `${v}%` }} /></div><span>{v}%</span></div>)}
-      <p className="small muted">Map of {data.drought.mapDate}. Each D row is the share in that category or worse.</p></section>
+    <StatCard label="Classified groundwater area" value={data.groundwaterArea.inside ? data.groundwaterArea.name ?? 'Inside' : 'Not inside'} note={data.groundwaterArea.class ?? undefined} kind="mapped" />
+    <StatCard label="Natura 2000 site" value={data.natura2000.inside ? data.natura2000.name ?? 'Inside' : 'Not inside'} kind="mapped" />
+    <StatCard label="Flood risk area" value={data.floodRisk.inside ? 'Inside' : 'Not inside'} note={data.floodRisk.returnPeriodYears ? `1 in ${data.floodRisk.returnPeriodYears} years` : undefined} kind="mapped" />
+    <StatCard label="Drought level" value={data.drought.level} note={`Soil moisture anomaly ${data.drought.soilMoistureAnomaly} on ${data.drought.date}`} kind="mapped" /></div>
     <Statements items={data.statements} /></div>
 );
 

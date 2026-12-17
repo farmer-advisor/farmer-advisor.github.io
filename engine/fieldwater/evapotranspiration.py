@@ -48,6 +48,38 @@ def reference_et(*, tmax: float, tmin: float, rhmax: float, rhmin: float, u2: fl
     return max(0.0, top / (delta + gamma * (1 + 0.34 * u2)))
 
 
+def solar_from_temperature(tmax: float, tmin: float, lat: float, day: date, krs: float = 0.16) -> float:
+    """FAO-56 eq. 50 (Hargreaves radiation), MJ/m2/day. krs 0.16 inland, 0.19 on the coast.
+
+    Used when a station does not measure global radiation, which is true for most FMI stations.
+    """
+    ra = extraterrestrial_radiation(lat, day.timetuple().tm_yday)
+    return krs * math.sqrt(max(0.0, tmax - tmin)) * ra
+
+
+def reference_et_from_temperature(*, tmax: float, tmin: float, lat: float, elevation_m: float, day: date,
+                                  u2: float | None = None, rh_mean: float | None = None,
+                                  rs: float | None = None, coastal: bool = False) -> float:
+    """Penman-Monteith with FAO-56's procedure for missing data (chapter 3).
+
+    Missing humidity: dew point is taken as Tmin (eq. 48). Missing wind: 2 m/s. Missing radiation: eq. 50.
+    Any measured value that is given replaces its estimate.
+    """
+    if tmax < tmin:
+        raise ValueError(f"tmax {tmax} is below tmin {tmin} on {day}")
+    if rs is None:
+        rs = solar_from_temperature(tmax, tmin, lat, day, 0.19 if coastal else 0.16)
+    if rh_mean is not None:
+        ea = rh_mean / 100 * (_svp(tmax) + _svp(tmin)) / 2
+    else:
+        ea = _svp(tmin)
+    # reference_et takes RH limits; choose them so that its ea equals the ea above.
+    rhmax = min(100.0, 100 * ea / _svp(tmin))
+    rhmin = min(100.0, max(0.0, 100 * (2 * ea - _svp(tmin) * rhmax / 100) / _svp(tmax)))
+    return reference_et(tmax=tmax, tmin=tmin, rhmax=rhmax, rhmin=rhmin, u2=2.0 if u2 is None else u2,
+                        rs=rs, lat=lat, elevation_m=elevation_m, day=day)
+
+
 @dataclass(frozen=True)
 class Crop:
     kc_ini: float
@@ -56,13 +88,29 @@ class Crop:
     height_m: float
     stages: tuple[int, int, int, int]  # initial, development, mid, late (days)
     p: float                           # depletion fraction for no stress
+    root_depth_mm: float = 600         # effective root depth for scheduling
+    frost_damage_c: float = -1.0       # air temperature at which leaves or flowers are damaged
 
 
-# FAO-56 tables 11, 12 and 22. Check against your region before operational use.
+# Kc, height and p: FAO-56 tables 12 and 22. Stage lengths: FAO-56 table 11, shortened towards a
+# Finnish season (about 90 to 120 frost-free days); they are scaled again to the grower's own
+# planting and end dates. Root depths: low end of FAO-56 table 22, because Finnish fields are often
+# shallow-rooted on clay and cold subsoil.
+# Frost damage temperatures: ASSUMPTION from general agronomy texts. Check with ProAgria or Luke
+# before using them for alerts.
 CROPS = {
-    "snap_bean": Crop(0.50, 1.05, 0.90, 0.4, (20, 30, 30, 10), 0.45),
-    "bell_pepper": Crop(0.60, 1.05, 0.90, 0.7, (25, 35, 40, 20), 0.30),
+    "potato":        Crop(0.50, 1.15, 0.75, 0.6, (25, 30, 45, 20), 0.35, 400, -1.0),
+    "strawberry":    Crop(0.40, 0.85, 0.75, 0.2, (20, 30, 50, 20), 0.20, 200, -1.0),
+    "carrot":        Crop(0.70, 1.05, 0.95, 0.3, (20, 30, 50, 20), 0.35, 400, -3.0),
+    "onion":         Crop(0.70, 1.05, 0.75, 0.4, (15, 25, 50, 25), 0.30, 300, -3.0),
+    "cabbage":       Crop(0.70, 1.05, 0.95, 0.4, (25, 35, 40, 15), 0.45, 400, -4.0),
+    "spring_barley": Crop(0.30, 1.15, 0.25, 0.8, (15, 25, 40, 20), 0.55, 600, -3.0),
+    "spring_wheat":  Crop(0.30, 1.15, 0.40, 0.9, (15, 25, 45, 20), 0.55, 600, -3.0),
+    "oats":          Crop(0.30, 1.15, 0.25, 1.0, (15, 25, 45, 20), 0.55, 600, -3.0),
 }
+CROP_LABELS = {"potato": "Potato", "strawberry": "Strawberry", "carrot": "Carrot", "onion": "Onion",
+               "cabbage": "Cabbage", "spring_barley": "Spring barley", "spring_wheat": "Spring wheat",
+               "oats": "Oats"}
 
 # ASSUMPTION: FAO-56 chapter 10 describes a 10 to 30% Kc reduction under plastic mulch.
 MULCH_FACTOR = 0.80

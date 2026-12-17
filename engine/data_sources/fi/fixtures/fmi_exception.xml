@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ExceptionReport xmlns="http://www.opengis.net/ows/1.1"><Exception exceptionCode="OperationParsingFailed"><ExceptionText>Invalid parameter value for 'parameters'.</ExceptionText></Exception></ExceptionReport>

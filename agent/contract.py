@@ -43,6 +43,7 @@ class Services(Protocol):
     def find_places(self, query: str) -> list[dict]: ...
     def explorer_sections(self, lat: float, lon: float) -> dict[str, Callable[[], dict]]: ...
     def prepare_field(self, config: FieldConfig, events: list, options: Options) -> Any: ...
+    def season_status(self, lat: float, lon: float, crop: str | None) -> dict: ...
     def issue_receipt(self, inputs: dict, result: dict) -> str: ...
     def get_receipt(self, receipt_id: str) -> dict | None: ...
     def receipt_intact(self, receipt: dict) -> bool: ...
@@ -71,18 +72,20 @@ class Tool:
 # Questions from spec/agent/05-decision-policy.md.
 QUESTIONS = {
     "field": "Tell me about the field: its location, crop, planting date and irrigation system.",
-    "field.location": "Where is the field? A town, address or coordinates will do.",
-    "field.crop": "Is the crop snap bean or bell pepper?",
-    "field.plantingDate": "When did you plant?",
-    "field.irrigation": "Do you use drip, overhead sprinkler or center pivot?",
-    "field.irrigation.system": "Do you use drip, overhead sprinkler or center pivot?",
+    "field.location": "Where is the field? A municipality, village, address or coordinates will do.",
+    "field.crop": ("Which crop is it: potato, strawberry, carrot, onion, cabbage, spring barley, spring wheat or oats?"),
+    "field.plantingDate": "When did you plant or sow?",
+    "field.irrigation": "Do you use drip, a sprinkler line, a travelling gun or a centre pivot?",
+    "field.irrigation.system": "Do you use drip, a sprinkler line, a travelling gun or a centre pivot?",
+    "field.soil.soilClass": ("Which soil texture class does the field's soil test report (viljavuustutkimus) give, "
+                             "for example fine fine sand (HHt), silt (Hs) or clay (AS)?"),
     "records": "When was the soil last thoroughly wet, or do you have a soil-moisture reading?",
-    "query": "Which place do you mean? Give a town, address or ZIP code.",
+    "query": "Which place do you mean? Give a municipality, village or address.",
     "receiptId": "Which result do you want explained?",
     "scenarios": "What change do you want to compare, such as waiting two days or applying less?",
 }
 # Engine names -> tool input names.
-ENGINE_FIELDS = {"events": "records", "plantingDate": "field.plantingDate",
+ENGINE_FIELDS = {"events": "records", "plantingDate": "field.plantingDate", "soil.soilClass": "field.soil.soilClass",
                  "applicationRate": "field.irrigation.applicationRate", "soil": "field.soil"}
 
 

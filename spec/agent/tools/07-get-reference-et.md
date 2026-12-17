@@ -38,8 +38,8 @@ The result uses the shared format in [../03-tool-contract.md](../03-tool-contrac
 
 ```json
 {
-  "lat": 28.1,
-  "lon": -81.7,
+  "lat": 60.81,
+  "lon": 23.49,
   "days": 14
 }
 ```

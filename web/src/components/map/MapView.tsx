@@ -43,7 +43,7 @@ export function MapView({ point, wells, onSelect }: Props) {
   live.current = { drawing, onSelect };
 
   useEffect(() => {
-    const m = new maplibregl.Map({ container: host.current!, style: STREET, center: point ? [point.lon, point.lat] : [-82.5, 28], zoom: point ? 10 : 6 });
+    const m = new maplibregl.Map({ container: host.current!, style: STREET, center: point ? [point.lon, point.lat] : [25.5, 64.5], zoom: point ? 10 : 6 });
     map.current = m;
     m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
     m.addControl(new maplibregl.ScaleControl(), 'bottom-left');

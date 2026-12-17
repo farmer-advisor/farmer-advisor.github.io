@@ -1,19 +1,34 @@
 from datetime import date, timedelta
 
+import pytest
 from fastapi.testclient import TestClient
 
+import explorer
 import main
 
 client = TestClient(main.app)
-Q = {"lat": 28.1, "lon": -81.7}
+Q = {"lat": 60.81, "lon": 23.49}  # Jokioinen
 H = {"x-app-request": "1"}
+TODAY = date(2026, 7, 10)
+
+
+@pytest.fixture(autouse=True)
+def summer(monkeypatch):
+    monkeypatch.setattr(main.services, "today", lambda: TODAY)
+    monkeypatch.setattr(explorer, "today", lambda: TODAY)
 
 
 def body(**extra):
-    d = date.today()
-    return {"config": {"location": Q, "crop": "bell_pepper", "plantingDate": str(d - timedelta(days=40)),
-                       "irrigation": {"system": "drip", "applicationRate": {"value": 0.1, "unit": "in/h"}}},
+    d = TODAY
+    return {"config": {"location": Q, "crop": "strawberry", "plantingDate": str(d - timedelta(days=40)),
+                       "irrigation": {"system": "drip", "applicationRate": {"value": 2, "unit": "mm/h"}}},
             "events": [{"kind": "wetted", "date": str(d - timedelta(days=4))}], **extra}
+
+
+def test_app_info_is_finnish():
+    info = client.get("/api/app-info").json()
+    assert info["region"] == "FI" and "potato" in [c["id"] for c in info["supportedCrops"]]
+    assert {"id": "clay"}.items() <= info["soilClasses"][5].items()
 
 
 def test_explorer_sections():
@@ -21,7 +36,14 @@ def test_explorer_sections():
         r = client.get(f"/api/explorer/{name}", params=Q)
         assert r.status_code == 200 and r.json()["status"] == "ok", name
         assert r.json()["data"]["statements"] and r.json()["provenance"]
-    assert client.get("/api/explorer/soil", params={"lat": 65, "lon": 25}).json()["status"] == "out_of_coverage"
+    w = client.get("/api/explorer/weather", params=Q).json()["data"]
+    assert w["season"]["effectiveTemperatureSumDegC"] > 300  # July in southern Finland
+    assert client.get("/api/explorer/soil", params={"lat": 59.33, "lon": 18.07}).json()["status"] == "out_of_coverage"
+
+
+def test_geocode_finnish_places():
+    labels = [r["label"] for r in client.get("/api/geocode", params={"q": "seinä"}).json()["results"]]
+    assert labels == ["Seinäjoki, Etelä-Pohjanmaa"]
 
 
 def test_advice_receipt_and_tampering():

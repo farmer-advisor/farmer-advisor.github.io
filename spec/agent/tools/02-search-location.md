@@ -1,6 +1,6 @@
 # Find a location
 
-Turns a place name, ZIP code or address into coordinates.
+Turns a Finnish place name, village or address into coordinates.
 
 | | |
 |---|---|
@@ -34,7 +34,7 @@ The result uses the shared format in [../03-tool-contract.md](../03-tool-contrac
 
 ```json
 {
-  "query": "Immokalee"
+  "query": "Seinäjoki"
 }
 ```
 

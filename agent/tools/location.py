@@ -7,8 +7,8 @@ from ..contract import QUESTIONS, Tool, ToolInput, ToolResult, needs_input
 class SearchLocation(Tool):
     name = "search_location"
     title = "Find a location"
-    description = ("Turns a place name, ZIP code or address into coordinates. Returns up to five candidates. "
-                   "If more than one fits, ask the user which one. Places outside the covered region are not returned.")
+    description = ("Turns a Finnish place name, village or address into coordinates. Returns up to five candidates. "
+                   "If more than one fits, ask the user which one. Places outside Finland are not returned.")
 
     class Input(ToolInput):
         query: str = Field(min_length=2, max_length=200, description="The place as the user wrote it.")

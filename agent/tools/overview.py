@@ -11,29 +11,36 @@ log = logging.getLogger("agent.tools.overview")
 def key_values(section: str, d: dict) -> dict:
     """Headline numbers per section. Units are in the names."""
     if section == "soil":
-        return {"rootZoneDepthCm": d["rootZone"]["depthCm"], "rootZoneWaterMm": d["rootZone"]["availableWaterMm"]["rep"]}
+        if not d["soilClass"]:
+            return {"soilClass": None}
+        return {"soilClass": d["soilClass"]["label"], "rootZoneDepthCm": d["rootZone"]["depthCm"],
+                "rootZoneWaterMm": d["rootZone"]["availableWaterMm"]["rep"]}
     if section == "weather":
         t = d["totals"]
-        return {"periodDays": t["daysInPeriod"], "rainMm": t["rainMm"], "referenceEtMm": t["etoFao56Mm"], "station": d["primaryStation"]["name"]}
+        return {"periodDays": t["daysInPeriod"], "rainMm": t["rainMm"], "referenceEtMm": t["etoFao56Mm"],
+                "station": d["primaryStation"]["name"], "effectiveTemperatureSumDegC": d["season"]["effectiveTemperatureSumDegC"]}
     if section == "forecast":
-        return {"days": len(d["days"]), "expectedRainMm": round(sum(x["qpfMm"] for x in d["days"]), 1), "activeAlerts": len(d["alerts"])}
+        return {"days": len(d["days"]), "expectedRainMm": round(sum(x["qpfMm"] for x in d["days"]), 1),
+                "frostNights": len(d["frost"])}
     if section == "groundwater":
         w = d["wells"][0] if d["wells"] else None
         return {"nearestWell": w and w["site"]["name"], "depthToWaterM": w and w["latest"]["depthToWaterM"]}
     if section == "context":
-        return {"floodZone": d["floodZone"]["zone"], "droughtD1OrWorsePct": d["drought"]["categoriesPct"]["D1"]}
+        return {"inGroundwaterArea": d["groundwaterArea"]["inside"], "inNatura2000": d["natura2000"]["inside"],
+                "inFloodRiskArea": d["floodRisk"]["inside"], "droughtLevel": d["drought"]["level"]}
     return {"rainThisYearMm": d["yearToDate"]["thisYearMm"], "percentOfNormal": d["yearToDate"]["pctOfNormal"]}
 
 
 class GetFieldEnvironment(Tool):
     name = "get_field_environment"
     title = "Field overview"
-    description = ("One overview of a point: soil, recent weather, forecast, nearest well, regulated areas, drought and climate. "
+    description = ("One overview of a point in Finland: soil class, recent weather and temperature sum, forecast with frost "
+                   "nights, nearest groundwater tube, protected and groundwater areas, drought and climate. "
                    "Use it for broad questions about a place. Each statement names its kind and basis.")
 
     class Input(ToolInput):
         lat: float = Field(ge=-90, le=90, description="Latitude in decimal degrees.")
-        lon: float = Field(ge=-180, le=180, description="Longitude in decimal degrees, negative west.")
+        lon: float = Field(ge=-180, le=180, description="Longitude in decimal degrees, east positive (Finland is 19 to 32).")
 
     def run(self, args, services):
         if not services.covered(args.lat, args.lon):

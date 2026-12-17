@@ -15,7 +15,7 @@ WET = [WettedEvent(kind="wetted", date=TODAY - timedelta(days=5))]
 
 
 def config(**irrigation):
-    return FieldConfig(location={"lat": 28, "lon": -82}, crop="snap_bean", plantingDate=date(2026, 2, 1),
+    return FieldConfig(location={"lat": 28, "lon": -82}, crop="potato", plantingDate=date(2026, 2, 1),
                        irrigation={"system": "drip", "applicationRate": {"value": 3, "unit": "mm/h"}, **irrigation})
 
 
@@ -83,3 +83,41 @@ def test_receipt_detects_a_change():
     assert intact(r)
     r["body"]["inputs"]["a"] = 2
     assert not intact(r)
+
+
+def test_temperature_method_is_close_to_full_penman_monteith():
+    """FAO-56 example 18 day, with radiation, humidity and wind all estimated."""
+    from fieldwater.evapotranspiration import reference_et_from_temperature
+    value = reference_et_from_temperature(tmax=21.5, tmin=12.3, lat=50.8, elevation_m=100, day=date(2015, 7, 6))
+    assert 2.5 < value < 4.5
+
+
+@pytest.mark.parametrize("lat,day", [(69.0, date(2026, 6, 21)), (69.0, date(2026, 12, 21)), (60.2, date(2026, 7, 1))])
+def test_reference_et_is_finite_in_polar_day_and_night(lat, day):
+    from fieldwater.evapotranspiration import reference_et_from_temperature
+    value = reference_et_from_temperature(tmax=15, tmin=5, lat=lat, elevation_m=50, day=day)
+    assert 0 <= value < 8
+
+
+def test_finnish_soil_classes():
+    from fieldwater.soils import SOIL_CLASSES, class_from_gtk_name
+    assert all(0.05 <= s.awc_mm_per_mm <= 0.35 for s in SOIL_CLASSES.values())
+    assert class_from_gtk_name("Hiesusavi") == "clay_silt" and class_from_gtk_name("Savi") == "clay"
+    assert class_from_gtk_name("Kallio") is None
+
+
+def test_soil_class_sets_the_bucket():
+    cfg = config()
+    cfg.soil.soilClass = "clay"
+    p = prepared(cfg)
+    assert p.taw == pytest.approx(0.16 * 400) and any("Clay" in n for n in p.assumptions)
+
+
+def test_season_indicators():
+    from fieldwater.season import effective_temperature_sum, frost_nights, thermal_growing_season_start
+    days = [DayWeather(date=date(2026, 5, 1) + timedelta(days=i), et0_mm=1, rain_mm=0, tmin_c=t - 6, tmax_c=t + 6)
+            for i, t in enumerate([3, 4, 6, 7, 8, 9, 10, 2, 12])]
+    assert effective_temperature_sum(days) == pytest.approx(1 + 2 + 3 + 4 + 5 + 7)
+    assert thermal_growing_season_start(days) == date(2026, 5, 3)
+    levels = [r["level"] for r in frost_nights(days, damage_c=-3)]
+    assert levels[:2] == ["damaging", "likely"]

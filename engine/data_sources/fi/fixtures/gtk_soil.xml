@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wfs:FeatureCollection xmlns:wfs="http://www.opengis.net/wfs/2.0" xmlns:gml="http://www.opengis.net/gml/3.2" xmlns:gtk="https://gtkdata.gtk.fi"><wfs:member><gtk:Maapera_200k><gtk:OBJECTID>17</gtk:OBJECTID><gtk:PINTAMAALAJI>Hiesusavi</gtk:PINTAMAALAJI><gtk:POHJAMAALAJI>Savi</gtk:POHJAMAALAJI></gtk:Maapera_200k></wfs:member></wfs:FeatureCollection>

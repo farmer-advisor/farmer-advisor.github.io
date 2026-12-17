@@ -1,7 +1,8 @@
-"""HTTP API. Explorer routes serve synthetic data; advisor routes run the real engine.
+"""HTTP API for the Finnish field advisor.
 
-Run from the kit root:  PYTHONPATH=engine:api uvicorn main:app --reload --port 8000
-Debug output:           set FIELD_DEBUG=1
+Run from the repo root:  PYTHONPATH=engine:api:. uvicorn main:app --reload --port 8000
+Data:                    FIELD_DATA=sample (default, offline) or FIELD_DATA=live (FMI, MML, GTK)
+Debug output:            set FIELD_DEBUG=1
 """
 from __future__ import annotations
 
@@ -16,18 +17,19 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 import explorer
-import sample_data as sample
+import datasource
 from fieldwater import receipts
 from fieldwater.advisor import compare, recommend
-from fieldwater.domain import FieldConfig, FieldEvent, NeedsInput, Options, Refused
+from fieldwater.domain import SUPPORTED_SYSTEMS, FieldConfig, FieldEvent, NeedsInput, Options, Refused
+from fieldwater.evapotranspiration import CROP_LABELS
 from services import LocalServices
 
 DEBUG = os.getenv("FIELD_DEBUG") == "1"
 logging.basicConfig(level=logging.DEBUG if DEBUG else logging.INFO)
 log = logging.getLogger("api")
-LAYERS = json.loads((Path(__file__).parent.parent / "spec/api/map-layers.json").read_text())
+LAYERS = json.loads((Path(__file__).parent.parent / "spec/finland/map-layers.json").read_text())
 
-app = FastAPI(title="Field Advisor starter API", version="0.1.0")
+app = FastAPI(title="Finnish field advisor API", version="0.2.0")
 app.include_router(explorer.router)
 services = LocalServices()
 
@@ -44,25 +46,30 @@ async def http_error(_: Request, exc: HTTPException):
     return JSONResponse(detail, exc.status_code)
 
 
+SYSTEM_LABELS = {"drip": "Drip", "overhead_sprinkler": "Sprinkler line", "traveller_gun": "Travelling gun",
+                 "center_pivot": "Centre pivot", "subsurface_drainage": "Controlled drainage (sub-irrigation)"}
+
+
 @app.get("/api/app-info")
 def app_info():
-    return {"env": "sample", "buildId": "starter", "supportedCrops": [
-        {"id": "snap_bean", "label": "Snap bean"}, {"id": "bell_pepper", "label": "Bell pepper"}],
-        "irrigationSystems": [{"id": "drip", "label": "Drip", "operational": True},
-                              {"id": "overhead_sprinkler", "label": "Overhead sprinkler", "operational": True},
-                              {"id": "center_pivot", "label": "Center pivot", "operational": True},
-                              {"id": "seepage", "label": "Seepage (water table)", "operational": False}]}
+    return {"env": datasource.current().mode, "buildId": "finland-0.2", "region": "FI", "timeZone": "Europe/Helsinki",
+            "supportedCrops": [{"id": k, "label": v} for k, v in CROP_LABELS.items()],
+            "soilClasses": datasource.soil_class_names(),
+            "irrigationSystems": [{"id": k, "label": v, "operational": k in SUPPORTED_SYSTEMS}
+                                  for k, v in SYSTEM_LABELS.items()]}
 
 
 @app.get("/api/geocode")
 def geocode(q: str = Query(min_length=2, max_length=200)):
-    hits = [p for p in sample.PLACES if q.lower() in p[0].lower()]
-    return {"results": [{"label": n, "kind": "place", "lat": a, "lon": b, "source": "sample"} for n, a, b in hits]}
+    src = datasource.current()
+    hits = [p for p in src.places(q) if src.covered(p["lat"], p["lon"])]
+    return {"results": [{"label": p["label"], "kind": "place", "lat": p["lat"], "lon": p["lon"], "source": p["source"]}
+                        for p in hits]}
 
 
 @app.get("/api/stations")
 def stations():
-    return {"stations": sample.STATIONS, "warnings": []}
+    return {"stations": datasource.current().stations(), "warnings": []}
 
 
 @app.get("/api/layers")

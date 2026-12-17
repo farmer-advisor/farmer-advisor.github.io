@@ -10,7 +10,8 @@ class GenerateIrrigationAdvice(FieldTool):
     name = "generate_irrigation_advice"
     title = "Today's irrigation decision"
     description = ("Says whether to irrigate today, how much and for how long, with a 7-day plan, uncertainty and a receipt. "
-                   "Supports snap bean and bell pepper under drip, overhead sprinkler or center pivot. "
+                   "Supports potato, strawberry, carrot, onion, cabbage, spring barley, spring wheat and oats in Finland, "
+                   "under drip, sprinkler line, travelling gun or centre pivot, from 15 April to 15 October. "
                    "Returns needs_input if the soil-water state is unknown, and refused outside its scope.")
     Input = FieldInput
 

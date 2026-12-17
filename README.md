@@ -1,14 +1,15 @@
-# Field advisor kit
+# Field advisor for Finland
 
-A modular reference and starter for rebuilding the functions of Sabal Field Advisor. `spec/` records what the site does. The other folders hold original code you can build on.
+An agentic field advisor for Finnish farms: irrigation decisions, frost risk and the growing season, built from a modular study of the Sabal Field Advisor reference site. `spec/finland/` explains the Finnish adaptation; the rest of `spec/` records what the reference site does.
 
-The starter uses **synthetic sample data**. Do not use it for real irrigation decisions.
+By default the app runs on **synthetic Finnish sample data** and works offline. With `FIELD_DATA=live` it uses FMI weather, MML place search and the GTK soil map. Do not use it for real irrigation decisions until the live sources and the assumptions in `spec/finland/README.md` are checked.
 
 ## Folders
 
 | Folder | Holds |
 |---|---|
-| `spec/feature-index.md` | Start here: all 25 features with evidence and build status |
+| `spec/finland/` | Start here: Finnish domain model, data sources, assumptions and how to go live |
+| `spec/feature-index.md` | Reference site: all 25 features with evidence and build status |
 | `spec/features/` | One file per feature: interface, rules, API, components, acceptance checks |
 | `spec/features.json` | The same inventory for scripts or AI tools |
 | `spec/design/` | Measured colours, type and layout, plus a component inventory |
@@ -16,9 +17,10 @@ The starter uses **synthetic sample data**. Do not use it for real irrigation de
 | `spec/agent/` | The AI agent, module by module: loop, tool contract, 17 tools, safety, tests and build plan |
 | `spec/data/` | Data sources, terms and unit conversions |
 | `spec/screenshots/` | Ten reference screens |
-| `engine/` | Python water-balance engine and tests |
-| `agent/` | Tool layer for the AI assistant: result format, registry and the first five tools, with tests |
-| `api/` | FastAPI server with sample data and tests |
+| `engine/fieldwater/` | Python water-balance engine, Finnish crops, soil classes and season indicators |
+| `engine/data_sources/fi/` | Adapters for FMI, MML and GTK, the Finland coverage polygon and offline sample data |
+| `agent/` | Tool layer for the AI assistant: result format, registry and six tools including the Finnish frost and season check, with tests |
+| `api/` | FastAPI server; `datasource.py` switches between sample and live Finnish data |
 | `web/` | React and TypeScript interface |
 
 ## Run it
@@ -29,8 +31,8 @@ You need Python 3.11 or newer and Node 22 or newer. Run these from this folder.
 pip install -r requirements.txt
 PYTHONPATH=engine:api:. python -m pytest engine api agent
 PYTHONPATH=engine:api:. python -m agent list
-PYTHONPATH=engine:api:. python -m agent run search_location '{"query": "Grove"}'
-PYTHONPATH=engine:api uvicorn main:app --reload --port 8000
+PYTHONPATH=engine:api:. python -m agent run search_location '{"query": "Jokioinen"}'
+PYTHONPATH=engine:api:. uvicorn main:app --reload --port 8000   # add FIELD_DATA=live for real data
 ```
 
 In a second terminal:
@@ -50,25 +52,18 @@ Open the address that Vite prints. On Windows, use `;` instead of `:` in `PYTHON
 - Web: `npm run dev` logs every API call to the browser console and shows page errors on screen.
 - API explorer: open `http://localhost:8000/docs`.
 
-## Replace sample data with real data
+## Sample and live data
 
-Think of `api/sample_data.py` as a wall of sockets. Each function is one socket with a fixed shape, so you can plug in a real provider without changing the interface or the engine.
-
-1. Choose your region and set `BOUNDS`.
-2. Replace `soil` and `engine_soil`.
-3. Replace `days` and `engine_weather` with station history and a forecast.
-4. Replace the groundwater, context and climate routes in `api/explorer.py`, and `LocalServices` in `api/services.py`.
-5. Replace `spec/api/map-layers.json` with layers for your region.
-6. Return real provenance, then remove the sample banner in `AppShell.tsx`.
+Think of `api/datasource.py` as a wall of sockets. `SampleSource` and `LiveSource` have the same plugs (`daily`, `forecast`, `soil`, `places`), so the engine, API and agent tools never know which one is connected. To add a provider, write an adapter in `engine/data_sources/` and call it from `LiveSource`. See `spec/finland/README.md` for the live setup and `scripts/check_live_sources.py` to test it.
 
 ## Not built yet
 
-Accounts and saved fields, agent tools (MCP), a connected AI chat (its first five tools are built), freeze alerts, forecast checking, the developer page, boundary soil averaging and comparison with common schedules. Each has a file in `spec/features/`. Receipts are lost when the API restarts.
+Accounts and saved fields, agent tools over MCP, a connected AI chat (six tools are built), live groundwater, context and climate data, frost alert subscriptions, forecast checking, the developer page, boundary soil averaging and comparison with common schedules. Each has a file in `spec/features/`. Receipts are lost when the API restarts.
 
 ## Check before real use
 
-Search the engine for `ASSUMPTION`. It marks default efficiencies, the mulch factor and the uncertainty spreads. Crop values come from FAO-56 and need local review.
+Search the engine for `ASSUMPTION`. It marks default efficiencies, Finnish soil water values, frost thresholds, crop stage lengths and the uncertainty spreads. `spec/finland/README.md` lists them for review with Finnish experts.
 
 ## Rights
 
-Sabal's name, logo, text and source code belong to its makers. This kit contains no Sabal source code, and the starter has its own name and theme. The screenshots and measured design values are for private reference, so keep them out of anything you publish. Sabal's notes say the FAWN weather network publishes no licence; ask for written permission before you redistribute its data.
+Sabal's name, logo, text and source code belong to its makers. This kit contains no Sabal source code, and the starter has its own name and theme. The screenshots and measured design values are for private reference, so keep them out of anything you publish.

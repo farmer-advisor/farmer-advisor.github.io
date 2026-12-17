@@ -51,7 +51,7 @@ export function WeatherTab({ weather, forecast, days, setDays }: Props) {
       <DataSection name="weather" load={weather}>{(d) => <>
         <p>Nearest station: <strong>{d.primaryStation.name}</strong>, {fmt.distance(d.primaryStation.distanceKm)} away ({d.stations[0]?.representativeness?.level} match).</p>
         <div className="tiles">
-          <StatCard label="Rain (gauge)" value={fmt.depth(d.totals.rainMm)} kind="observed" /><StatCard label="Rain (radar)" value={fmt.depth(d.totals.radarRainMm)} kind="estimated" />
+          <StatCard label="Precipitation" value={fmt.depth(d.totals.rainMm)} kind="observed" /><StatCard label="Effective temperature sum" value={`${d.season.effectiveTemperatureSumDegC} °C days`} note={d.season.thermalGrowingSeasonStart ? `Growing season began ${d.season.thermalGrowingSeasonStart}` : "Growing season not begun"} kind="derived" />
           <StatCard label="Reference ET" value={fmt.depth(d.totals.etoFao56Mm)} kind="derived" /><StatCard label="Days with data" value={`${d.totals.daysWithData} of ${d.totals.daysInPeriod}`} /></div>
         <Charts data={d} /><Statements items={d.statements} /></>}</DataSection>
       <DataSection name="forecast" load={forecast}>{(d) => <ForecastStrip data={d} />}</DataSection>

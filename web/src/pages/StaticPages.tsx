@@ -12,7 +12,7 @@ export function Home() {
           <h1>Decide today's irrigation with the numbers in view</h1>
           <p className="muted">Check soil, weather and groundwater at any point, then get a daily decision you can trace.</p>
           <LocationSearch onSelect={(p) => go(`/explore?lat=${p.lat.toFixed(5)}&lon=${p.lon.toFixed(5)}`)} />
-          <div className="row"><Link className="btn primary" to="/explore?lat=28.10000&lon=-81.70000">Open a sample field</Link><Link className="btn" to="/advisor">Set up a field</Link></div>
+          <div className="row"><Link className="btn primary" to="/explore?lat=60.81000&lon=23.49000">Open a sample field</Link><Link className="btn" to="/advisor">Set up a field</Link></div>
         </div>
         <svg viewBox="0 0 420 320" role="img" aria-label="Four parts of a field: weather, crop, root zone and groundwater">
           {layers.map(([name, color, text], i) => (
