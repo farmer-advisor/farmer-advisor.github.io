@@ -1,0 +1,45 @@
+{
+ "page1": {
+  "odata.metadata": "x",
+  "value": [
+   {
+    "Paikka_Id": 1001,
+    "Nro": "6401500",
+    "Nimi": "Temmesjoki, Liminka",
+    "PaaVesalNimi": "Temmesjoki",
+    "KoordErTmIta": 426421,
+    "KoordErTmPohj": 7189295
+   },
+   {
+    "Paikka_Id": 1002,
+    "Nro": "6100100",
+    "Nimi": "Vantaa, Oulunkyl\u00e4",
+    "PaaVesalNimi": "Vantaanjoki",
+    "KoordErTmIta": 383588,
+    "KoordErTmPohj": 6675537
+   }
+  ],
+  "odata.nextLink": "https://rajapinnat.ymparisto.fi/api/Hydrologiarajapinta/1.2/odata/Paikka?$skip=2"
+ },
+ "page2": {
+  "odata.metadata": "x",
+  "value": [
+   {
+    "Paikka_Id": 1003,
+    "Nro": "5900200",
+    "Nimi": "Oulujoki, Merikoski",
+    "PaaVesalNimi": "Oulujoki",
+    "KoordErTmIta": 427883,
+    "KoordErTmPohj": 7210442
+   },
+   {
+    "Paikka_Id": 1004,
+    "Nro": "0000000",
+    "Nimi": "No coordinates",
+    "PaaVesalNimi": null,
+    "KoordErTmIta": null,
+    "KoordErTmPohj": null
+   }
+  ]
+ }
+}

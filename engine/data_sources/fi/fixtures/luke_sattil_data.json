@@ -1,0 +1,140 @@
+{
+ "columns": [
+  {
+   "code": "A",
+   "text": "Year",
+   "type": "t"
+  },
+  {
+   "code": "MK",
+   "text": "Region",
+   "type": "d"
+  },
+  {
+   "code": "INFO",
+   "text": "Information",
+   "type": "d"
+  },
+  {
+   "code": "TUOTT",
+   "text": "Production method",
+   "type": "d"
+  },
+  {
+   "code": "LJ",
+   "text": "Species",
+   "type": "d"
+  },
+  {
+   "code": "Luke",
+   "text": "Value",
+   "type": "c"
+  }
+ ],
+ "comments": [],
+ "data": [
+  {
+   "key": [
+    "2026",
+    "MK17",
+    "sato",
+    "SSS",
+    "1310"
+   ],
+   "values": [
+    "310.2"
+   ]
+  },
+  {
+   "key": [
+    "2026",
+    "MK17",
+    "hehtaarisato",
+    "SSS",
+    "1310"
+   ],
+   "values": [
+    "3640"
+   ]
+  },
+  {
+   "key": [
+    "2026",
+    "MK17",
+    "ala",
+    "SSS",
+    "1310"
+   ],
+   "values": [
+    "85.2"
+   ]
+  },
+  {
+   "key": [
+    "2026",
+    "MK17",
+    "rse",
+    "SSS",
+    "1310"
+   ],
+   "values": [
+    "2.1"
+   ]
+  },
+  {
+   "key": [
+    "2026",
+    "MK17",
+    "sato",
+    "SSS",
+    "1400"
+   ],
+   "values": [
+    "190.0"
+   ]
+  },
+  {
+   "key": [
+    "2026",
+    "MK17",
+    "hehtaarisato",
+    "SSS",
+    "1400"
+   ],
+   "values": [
+    "3310"
+   ]
+  },
+  {
+   "key": [
+    "2026",
+    "MK17",
+    "ala",
+    "SSS",
+    "1400"
+   ],
+   "values": [
+    "57.4"
+   ]
+  },
+  {
+   "key": [
+    "2026",
+    "MK17",
+    "rse",
+    "SSS",
+    "1400"
+   ],
+   "values": [
+    "2.8"
+   ]
+  }
+ ],
+ "metadata": [
+  {
+   "updated": "2026-11-20T08:45:43Z",
+   "label": "Yield",
+   "source": "Luke"
+  }
+ ]
+}

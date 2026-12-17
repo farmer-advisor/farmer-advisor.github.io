@@ -17,6 +17,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 import explorer
+import national
 import datasource
 from fieldwater import receipts
 from fieldwater.advisor import compare, recommend
@@ -31,6 +32,7 @@ LAYERS = json.loads((Path(__file__).parent.parent / "spec/finland/map-layers.jso
 
 app = FastAPI(title="Finnish field advisor API", version="0.2.0")
 app.include_router(explorer.router)
+app.include_router(national.router)
 services = LocalServices()
 
 

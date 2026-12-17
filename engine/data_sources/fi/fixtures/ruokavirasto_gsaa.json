@@ -1,0 +1,102 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "id": "LandUse.ExistingLandUse.GSAAAgriculturalParcel.2025.101",
+   "geometry_name": "geom",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       424394.94,
+       7188177.84
+      ],
+      [
+       424594.94,
+       7188177.84
+      ],
+      [
+       424594.94,
+       7188277.84
+      ],
+      [
+       424394.94,
+       7188277.84
+      ],
+      [
+       424394.94,
+       7188177.84
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "TUNNUS": 101,
+    "VUOSI": 2025,
+    "PERUSLOHKOTUNNUS": "4250012345",
+    "LOHKONUMERO": 1,
+    "PINTA_ALA": 2.0,
+    "KASVIKOODI": 1310,
+    "KASVIKOODI_SELITE_FI": "Rehuohra",
+    "KASVIKOODI_SELITE_SV": "Foderkorn",
+    "LUOMUVILJELY": 0,
+    "VIRKISTYSPVM": "2026-04-15Z"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "LandUse.ExistingLandUse.GSAAAgriculturalParcel.2025.102",
+   "geometry_name": "geom",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       424614.94,
+       7188177.84
+      ],
+      [
+       424714.94,
+       7188177.84
+      ],
+      [
+       424714.94,
+       7188277.84
+      ],
+      [
+       424614.94,
+       7188277.84
+      ],
+      [
+       424614.94,
+       7188177.84
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "TUNNUS": 102,
+    "VUOSI": 2025,
+    "PERUSLOHKOTUNNUS": "4250012345",
+    "LOHKONUMERO": 2,
+    "PINTA_ALA": 1.0,
+    "KASVIKOODI": 1400,
+    "KASVIKOODI_SELITE_FI": "Kaura",
+    "KASVIKOODI_SELITE_SV": "Havre",
+    "LUOMUVILJELY": 1,
+    "VIRKISTYSPVM": "2026-04-15Z"
+   }
+  }
+ ],
+ "totalFeatures": 2,
+ "numberMatched": 2,
+ "numberReturned": 2,
+ "crs": {
+  "type": "name",
+  "properties": {
+   "name": "urn:ogc:def:crs:EPSG::3067"
+  }
+ }
+}

@@ -1,0 +1,80 @@
+{
+ "title": "Yield of the main crops by Year, Region, Information, Production method and Species",
+ "variables": [
+  {
+   "code": "A",
+   "text": "Year",
+   "values": [
+    "2025",
+    "2026"
+   ],
+   "valueTexts": [
+    "2025",
+    "2026"
+   ],
+   "time": true
+  },
+  {
+   "code": "MK",
+   "text": "Region",
+   "values": [
+    "SSS",
+    "MK01",
+    "MK17"
+   ],
+   "valueTexts": [
+    "WHOLE COUNTRY",
+    "Uusimaa",
+    "Pohjois-Pohjanmaa"
+   ]
+  },
+  {
+   "code": "INFO",
+   "text": "Information",
+   "values": [
+    "sato",
+    "hehtaarisato",
+    "ala",
+    "satopotentiaali",
+    "rse"
+   ],
+   "valueTexts": [
+    "Yield (million kg)",
+    "Yield per hectare (kg/ha)",
+    "Cultivated area (1,000 hectares)",
+    "Yield potential (kg/ha)",
+    "Relative standard error of yield (%)"
+   ]
+  },
+  {
+   "code": "TUOTT",
+   "text": "Production method",
+   "values": [
+    "SSS",
+    "1",
+    "2"
+   ],
+   "valueTexts": [
+    "Total",
+    "Conventional",
+    "Organic"
+   ]
+  },
+  {
+   "code": "LJ",
+   "text": "Species",
+   "values": [
+    "SSS",
+    "1110",
+    "1310",
+    "1400"
+   ],
+   "valueTexts": [
+    "Total",
+    "Winter wheat",
+    "Barley",
+    "Oats"
+   ]
+  }
+ ]
+}

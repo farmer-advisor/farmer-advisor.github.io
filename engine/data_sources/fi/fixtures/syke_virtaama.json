@@ -1,0 +1,23 @@
+{
+ "odata.metadata": "x",
+ "value": [
+  {
+   "Paikka_Id": 1001,
+   "Aika": "2026-05-01T00:00:00",
+   "Arvo": 42.5,
+   "Laatu": 1
+  },
+  {
+   "Paikka_Id": 1001,
+   "Aika": "2026-05-02T00:00:00",
+   "Arvo": "",
+   "Laatu": null
+  },
+  {
+   "Paikka_Id": 1001,
+   "Aika": "2026-05-03T00:00:00",
+   "Arvo": 38.0,
+   "Laatu": 2
+  }
+ ]
+}
