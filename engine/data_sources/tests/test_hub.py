@@ -319,3 +319,21 @@ def test_sample_hub_works_offline_for_every_point_variable():
         ans = h.get(v, *JOKIOINEN, D0, D1, today=D1)
         assert ans.ok and ans.flags == ["sample"], v
     assert region.covered(*JOKIOINEN)
+
+
+def test_gtk_answer_names_the_map_scale_it_used(monkeypatch):
+    from data_sources.fi import gtk
+    monkeypatch.setattr(gtk, "soil_at", lambda la, lo: {"gtkName": "Hieno hieta", "soilClass": "fine_fine_sand",
+                                                        "layer": "Rajapinnat_GTK_Maapera_WFS:maapera_20k_maalajit"})
+    h = hub(*[c for c in adapters_fi.capabilities() if c.provider == "gtk"])
+    ans = h.get("soil.class", *JOKIOINEN)
+    assert "1:20 000" in ans.data["basis"] and ans.warnings == []
+    assert ans.confidence == pytest.approx(0.85 * 0.85)  # finer map, higher confidence than the 1:200 000 default
+
+
+def test_round_two_capabilities_are_registered():
+    h = default_hub("live", True)
+    chain = {v["variable"]: [s["provider"] for s in v["sources"]] for v in h.describe()}
+    assert chain["climate.monthly"][:2] == ["fmi", "era5land"]
+    assert chain["weather.daily"].index("openmeteo") > chain["weather.daily"].index("fmi")
+    assert chain["weather.radiation"] == ["fmi", "cams"] and "glofas" in chain["hydrology.discharge_forecast"]

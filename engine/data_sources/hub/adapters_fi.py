@@ -76,13 +76,17 @@ def capabilities(connector: ConnectorGetter | None = None) -> list[Capability]:
 
     # ---------------------------------------------------------------------- GTK, MML
     def gtk_soil(q: Query) -> Payload:
-        hit = gtk.soil_at(q.lat, q.lon)
-        return Payload({"soilClass": hit["soilClass"], "basis": f"GTK soil map: {hit['gtkName']}",
-                        "gtkName": hit["gtkName"]},
-                       [{"source": "GTK", "dataset": "Soil map (maaperäkartta)", "license": "CC BY 4.0",
+        hit = gtk.soil_at(q.lat, q.lon)  # finest map first: 1:20 000, then 1:50 000, then 1:200 000
+        layer = hit.get("layer") or ""
+        scale = next((s for s in ("20k", "50k", "200k") if f"_{s}_" in layer or layer.endswith(s)), None)
+        label = {"20k": "1:20 000", "50k": "1:50 000", "200k": "1:200 000"}.get(scale, "map")
+        warn = [] if scale in ("20k", "50k") else [{"code": "soil_map_coarse", "message":
+                "The soil map describes the subsoil roughly. The farm's soil test class is better."}]
+        return Payload({"soilClass": hit["soilClass"], "basis": f"GTK soil map {label}: {hit['gtkName']}",
+                        "gtkName": hit["gtkName"], "layer": layer or None},
+                       [{"source": "GTK", "dataset": f"Soil map (maaperäkartta) {label}", "license": "CC BY 4.0",
                          "attribution": "Geological Survey of Finland", "url": gtk.WFS, "notes": []}],
-                       [{"code": "soil_map_coarse", "message":
-                         "The soil map describes the subsoil roughly. The farm's soil test class is better."}])
+                       warn, {"quality": {"20k": 0.85, "50k": 0.8}.get(scale, 0.7)})
 
     def mml_places(q: Query) -> Payload:
         return Payload(mml.search(q.param("text", "")), [{
@@ -151,7 +155,7 @@ def capabilities(connector: ConnectorGetter | None = None) -> list[Capability]:
                    quality=0.95, **fmi_meta),
         Capability("fmi", "weather.forecast", Tier.NATIONAL, "forecast", fmi_forecast, label="FMI point forecast",
                    quality=0.95, **fmi_meta),
-        Capability("gtk", "soil.class", Tier.NATIONAL, "mapped", gtk_soil, label="GTK soil map 1:200 000",
+        Capability("gtk", "soil.class", Tier.NATIONAL, "mapped", gtk_soil, label="GTK soil map (finest of 1:20 000, 1:50 000, 1:200 000)",
                    institute="Geological Survey of Finland", licence="CC BY 4.0", quality=0.7, coverage=cov,
                    docs=gtk.WFS),
         Capability("mml", "place.search", Tier.NATIONAL, "mapped", mml_places, label="MML geocoding",

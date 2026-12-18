@@ -29,7 +29,7 @@ from datetime import date, datetime, timedelta, timezone
 from typing import Any, Iterable, Mapping, Optional
 
 from .fusion import find_gaps, label, merge_series
-from .model import Answer, Attempt, Capability, Payload, Query, Tier
+from .model import KIND_CONFIDENCE, Answer, Attempt, Capability, Payload, Query, Tier
 from .resilience import AnswerCache, CircuitBreaker, ProviderStats, RateLimiter
 from .variables import get_variable
 
@@ -314,7 +314,7 @@ class DataHub:
             if any(data.get(k) is None for k in var.fuse_fields if k in layer_src or k in data):
                 flags.append("incomplete")
         ans = Answer(q, status, data, primary_cap.provider, contributors, primary_cap.kind, flags,
-                     self._confidence(primary_cap, data, flags), provenance, warnings, attempts, dict(primary.meta))
+                     self._confidence(primary_cap, data, flags, primary.meta.get("quality")), provenance, warnings, attempts, dict(primary.meta))
         self._trace(ans)
         return ans
 
@@ -382,10 +382,12 @@ class DataHub:
             missing = [k for k in missing if k not in got]
         return data, extra, layer_src
 
-    def _confidence(self, primary: Capability, data: Any, flags: list[str]) -> float:
+    def _confidence(self, primary: Capability, data: Any, flags: list[str], meta_quality: Any = None) -> float:
         if "sample" in flags:
             return 0.0
         conf = primary.confidence
+        if isinstance(meta_quality, (int, float)):  # the provider says how good this particular answer is
+            conf = round(float(meta_quality) * KIND_CONFIDENCE.get(primary.kind, 0.5), 3)
         if isinstance(data, list) and data and "gap_filled" in flags:
             by_provider = {c.provider: c.confidence for c in self._caps if c.variable == primary.variable}
             scores = []

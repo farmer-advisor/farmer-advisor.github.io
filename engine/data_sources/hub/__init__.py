@@ -32,7 +32,8 @@ def build_capabilities(*, connector: Optional[Callable[[str, Callable[[], Any]],
     from . import adapters_eu, adapters_fi, adapters_sample
     caps = adapters_sample.capabilities() + adapters_fi.capabilities(connector)
     try:
-        caps += adapters_eu.capabilities(eu_data, **eu_clients)
+        from . import adapters_more
+        caps += adapters_eu.capabilities(eu_data, **eu_clients) + adapters_more.capabilities()
     except Exception as exc:  # noqa: BLE001 - the EU package needs pydantic; the app runs without it
         log.warning("hub: European adapters not loaded: %s", exc)
         if problems is not None:
