@@ -128,3 +128,34 @@ def yield_baseline(rows: list[dict[str, Any]], crop: str, region: str) -> dict[s
     vals = [v for _, v in ys]
     return {"crop": crop, "region": region, "years": sorted(t for t, _ in ys), "meanTHa": round(sum(vals) / len(vals), 2),
             "minTHa": min(vals), "maxTHa": max(vals), "n": len(vals)}
+
+
+# ---- data hub ----------------------------------------------------------------------------
+HUB_TABLES = {  # variable id -> (preset, label, unit)
+    "stats.organic_area": ("organic_area", "Organic crop area, Finland", "ha"),
+    "stats.fertiliser_use": ("fertiliser_use", "Mineral fertiliser use, Finland", "t"),
+    "stats.crop_prices": ("crop_prices", "Crop output prices, Finland", "EUR/100 kg"),
+    "stats.farm_land_use": ("land_use_farms", "Farm land use by region", "ha"),
+}
+
+
+def hub_capabilities():
+    """Extra Eurostat tables (crop yields are wrapped by the hub itself)."""
+    from data_sources.hub import Capability, Payload, RateSpec, Tier, Variable, register_variable
+
+    caps = []
+    for var, (name, label, unit) in HUB_TABLES.items():
+        register_variable(Variable(var, label, "table", unit, ttl_s=7 * 86400, point=False,
+                                   description=f"Eurostat {PRESETS[name][0]}"))
+
+        def fetch(q, _name=name):
+            res = preset(_name)
+            if not res.ok:
+                raise ProviderError(SOURCE, res.error.get("message", "failed"))
+            return Payload(res.data, [p.model_dump() for p in res.provenance],
+                           [{"code": "eu", "message": w} for w in res.warnings])
+
+        caps.append(Capability(provider=f"eurostat_{name}", variable=var, tier=Tier.EUROPEAN, kind="statistic",
+                               fetch=fetch, label=f"Eurostat {PRESETS[name][0]}", institute="Eurostat", quality=0.9,
+                               rate=RateSpec(10, 1.0), licence="Eurostat reuse policy (CC BY 4.0)", docs=BASE))
+    return caps

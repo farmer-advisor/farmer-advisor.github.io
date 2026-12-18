@@ -206,3 +206,18 @@ def test_traficom_no_zone():
 def test_traficom_bad_payload_is_an_error():
     conn = traficom.TraficomConnector(transport=FakeTransport(get={"uas": {"oops": 1}}))
     assert not conn.zones().ok
+
+
+def test_syke_hub_capabilities_snow(monkeypatch):
+    from data_sources.hub import Query
+    caps = {c.variable: c for c in syke.hub_capabilities()}
+    assert set(caps) == {"hydrology.snow", "hydrology.evaporation"}
+    pages = load("syke_paikka.json")
+    fake = FakeTransport(get={"Paikka?$skip=2": pages["page2"], "odata/Paikka": pages["page1"],
+                              "odata/LumiPiste": load("syke_virtaama.json")})
+    monkeypatch.setattr(syke, "default_transport", lambda provider="fi": fake)
+    caps = {c.variable: c for c in syke.hub_capabilities()}
+    out = caps["hydrology.snow"].fetch(Query.make("hydrology.snow", lat=64.81, lon=25.41,
+                                                  start=date(2026, 5, 1), end=date(2026, 5, 3)))
+    assert out.data["station"]["id"] == 1001 and out.data["values"][0]["value"] == 42.5
+    assert out.provenance[0]["license"].startswith("CC BY 4.0")

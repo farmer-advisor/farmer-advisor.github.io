@@ -393,3 +393,73 @@ def _prov(dataset: str, url: str, notes: list[str] | None = None, attribution: s
                       attribution=attribution or
                       f"Contains modified Copernicus Sentinel data {datetime.now().year}, processed via CDSE",
                       notes=notes or [])
+
+
+# ---- data hub ----------------------------------------------------------------------------
+def hub_capabilities():
+    """Copernicus layers the hub does not wrap elsewhere: soil water, snow, chlorophyll, radar, phenology."""
+    from data_sources.hub import Capability, Payload, RateSpec, Tier, Variable, register_variable
+
+    register_variable(Variable("soil.moisture", "Soil moisture index", "value", "%", ttl_s=12 * 3600,
+                               description="CLMS Soil Water Index (5, 20, 60 day memory), 10-daily, 12.5 km"))
+    register_variable(Variable("snow.cover", "Snow share of the field", "value", "0-1", ttl_s=12 * 3600,
+                               description="Share of clear Sentinel-2 pixels classified as snow, per overpass"))
+    register_variable(Variable("vegetation.chlorophyll", "Canopy chlorophyll index", "value", "OTCI", ttl_s=12 * 3600,
+                               description="Sentinel-3 OLCI terrestrial chlorophyll index, 300 m"))
+    register_variable(Variable("vegetation.backscatter", "Radar backscatter series", "value", "dB", ttl_s=12 * 3600,
+                               description="Sentinel-1 VV/VH gamma0; sees through cloud and polar night"))
+    register_variable(Variable("vegetation.phenology", "Season start, peak and end", "value", "date",
+                               ttl_s=30 * 86400, description="CLMS HR-VPP season 1 parameters for one year"))
+
+    state: dict[str, Any] = {}
+
+    def client() -> "CdseClient":
+        if "c" not in state:
+            state["c"] = CdseClient()
+        return state["c"]
+
+    def field(q):
+        return q.param("field") or Point(lat=q.lat, lon=q.lon)
+
+    def period(q, days: int):
+        end = q.end or date.today()
+        return q.start or end - timedelta(days=days), end
+
+    def wrap(res: SourceResult):
+        if not res.ok:
+            raise ProviderError(res.error.get("source", SOURCE), res.error.get("message", "failed"))
+        return Payload(res.data, [p.model_dump() for p in res.provenance],
+                       [{"code": "eu", "message": w} for w in res.warnings])
+
+    def swi(q):
+        return wrap(client().soil_water_index(field(q), *period(q, 60)))
+
+    def snow(q):
+        return wrap(client().snow_fraction(field(q), *period(q, 45)))
+
+    def otci(q):
+        return wrap(client().olci_chlorophyll(field(q), *period(q, 30)))
+
+    def radar(q):
+        return wrap(client().backscatter_series(field(q), *period(q, 60)))
+
+    def pheno(q):
+        year = int(q.param("year") or ((q.end or date.today()).year - 1))  # HR-VPP appears after the season
+        return wrap(client().phenology(field(q), year))
+
+    common = dict(tier=Tier.EUROPEAN, credentials=("CDSE_CLIENT_ID", "CDSE_CLIENT_SECRET"),
+                  institute="Copernicus Data Space Ecosystem", rate=RateSpec(5, 1.0),
+                  licence="Copernicus data policy: free, full and open",
+                  docs="https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Statistical.html")
+    return [
+        Capability(provider="cdse_swi", variable="soil.moisture", kind="observed", fetch=swi, quality=0.6,
+                   label="CLMS Soil Water Index (12.5 km)", **common),
+        Capability(provider="cdse_snow", variable="snow.cover", kind="observed", fetch=snow, quality=0.8,
+                   label="Sentinel-2 snow share", **common),
+        Capability(provider="cdse_olci", variable="vegetation.chlorophyll", kind="observed", fetch=otci, quality=0.5,
+                   label="Sentinel-3 OLCI chlorophyll (300 m)", **common),
+        Capability(provider="cdse_s1", variable="vegetation.backscatter", kind="observed", fetch=radar, quality=0.7,
+                   label="Sentinel-1 backscatter", **common),
+        Capability(provider="cdse_hrvpp", variable="vegetation.phenology", kind="modelled", fetch=pheno, quality=0.7,
+                   label="CLMS HR-VPP phenology", **common),
+    ]

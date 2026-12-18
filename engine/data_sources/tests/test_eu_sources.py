@@ -609,3 +609,24 @@ def test_eu_data_falls_back_to_open_meteo_for_history_and_forecast():
 
 def test_catalogue_has_round_two_sources():
     assert {"openmeteo", "edo", "eea_natura", "cams_radiation", "c3s_seasonal", "glofas", "clms_swi"} <= set(catalogue.SOURCES)
+
+
+def test_hub_discovers_round_two_capabilities():
+    from data_sources.hub.discovery import discover
+    caps, problems = discover(("data_sources.eu",))
+    assert not [p for p in problems if "cdse" in p["module"] or "eurostat" in p["module"]], problems
+    found = {(c.provider, c.variable) for c in caps}
+    assert {("cdse_swi", "soil.moisture"), ("cdse_snow", "snow.cover"), ("cdse_olci", "vegetation.chlorophyll"),
+            ("cdse_s1", "vegetation.backscatter"), ("cdse_hrvpp", "vegetation.phenology"),
+            ("eurostat_organic_area", "stats.organic_area")} <= found
+
+
+def test_hub_snow_capability_fetches_through_cdse(monkeypatch):
+    from data_sources.eu import cdse
+    from data_sources.hub import Query
+    http, _ = client("cdse", {"openid-connect/token": ok({"access_token": "T", "expires_in": 600}),
+                              "statistics": ok(_stats({"snow": 0.2}))})
+    monkeypatch.setattr(cdse, "CdseClient", lambda: CdseClient("id", "s", http=http))
+    snow = next(c for c in cdse.hub_capabilities() if c.variable == "snow.cover")
+    pay = snow.fetch(Query.make("snow.cover", 60.45, 22.27, date(2026, 4, 1), date(2026, 4, 30)))
+    assert pay.data[0]["mean"] == 0.2 and pay.provenance[0]["source"] == "cdse"
