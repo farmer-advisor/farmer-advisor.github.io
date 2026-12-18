@@ -154,3 +154,50 @@ class SykeConnector:
                 notes=[f"Unit: {UNITS.get(entity, 'see Suure entity')}.", "Recent values may be unchecked."]))
         return guarded("syke", run)
 
+
+
+# ------------------------------------------------------------------------------------------ data hub
+def hub_capabilities():
+    """Snow water equivalent (LumiPiste) and pan evaporation (Haihdunta) for the unified data layer.
+    Discharge and water level are wrapped in data_sources.hub.adapters_fi."""
+    from dataclasses import asdict
+    from datetime import timedelta
+
+    from data_sources.hub import Capability, Payload, Tier, Variable, register_variable
+
+    from .region import covered
+
+    register_variable(Variable("hydrology.snow", "Snow water equivalent", "value", "mm", ttl_s=6 * 3600,
+                               description="Nearest Syke snow course: snow water equivalent series."))
+    register_variable(Variable("hydrology.evaporation", "Pan evaporation", "value", "mm", ttl_s=6 * 3600,
+                               description="Nearest Syke evaporation pan: daily evaporation series."))
+    conn = SykeConnector()
+
+    def series(entity: Series, default_days: int):
+        def fetch(q) -> Payload:
+            near = conn.nearest_stations(q.lat, q.lon, limit=1, series=entity)
+            if not near.ok:
+                raise ConnectorError("syke", near.error["message"], url=near.error.get("url"))
+            if not near.data:
+                return Payload(None, [near.provenance.as_dict()] if near.provenance else [])
+            st = near.data[0]
+            end = q.end or date.today()
+            start = q.start or end - timedelta(days=int(q.param("days", default_days)))
+            vals = conn.series(entity, st.id, start, end)
+            if not vals.ok:
+                raise ConnectorError("syke", vals.error["message"], url=vals.error.get("url"))
+            prov = [p.as_dict() for p in (near.provenance, vals.provenance) if p]
+            warn = [{"code": "station_far", "message": f"Nearest {entity} station is {st.distanceKm} km away."}] \
+                if (st.distanceKm or 0) > 50 else []
+            return Payload({"station": {"id": st.id, "name": st.name, "lat": st.lat, "lon": st.lon,
+                                        "distanceKm": st.distanceKm}, "unit": UNITS[entity],
+                            "values": [asdict(v) for v in vals.data or []]}, prov, warn)
+        return fetch
+
+    meta = dict(institute="Finnish Environment Institute (Syke)", licence="CC BY 4.0", coverage=covered, docs=BASE)
+    return [
+        Capability("syke", "hydrology.snow", Tier.NATIONAL, "observed", series("LumiPiste", 120),
+                   label="Syke snow courses (snow water equivalent)", quality=0.85, **meta),
+        Capability("syke", "hydrology.evaporation", Tier.NATIONAL, "observed", series("Haihdunta", 30),
+                   label="Syke evaporation pans", quality=0.8, **meta),
+    ]
