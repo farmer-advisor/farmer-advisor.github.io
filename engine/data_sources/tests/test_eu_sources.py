@@ -380,32 +380,41 @@ def test_eu_data_rows_match_app_shape_and_cache():
     assert isinstance(row["date"], date) and row["et0"] > 0
 
 
-def test_live_eu_source_falls_back_when_national_fails(monkeypatch):
+def _fmi(fetch):
+    """Replace the FMI weather capability of a hub with a stand-in (the hub keeps its rank and coverage)."""
+    from data_sources.hub import Capability, Tier
+    return Capability("fmi", "weather.daily", Tier.NATIONAL, "observed", fetch, quality=0.95)
+
+
+def test_live_eu_source_falls_back_when_national_fails():
     import datasource
     from data_sources.fi.http import ProviderError as FiError
 
-    def boom(*a, **k):
+    def boom(q):
         raise FiError("fmi", "HTTP 503")
-    monkeypatch.setattr(datasource.LiveSource, "daily", boom)
     src = datasource.LiveEuSource(eu_data=EuData(era5=StubEra5()))
+    src.hub.register(_fmi(boom))
     out = src.daily(60.45, 22.27, date(2026, 6, 1), date(2026, 6, 3))
     assert len(out["days"]) == 3 and out["station"]["network"] == "ERA5-Land"
-    assert out["warnings"][0]["code"] == "eu_daily"
+    assert any(w["code"] == "fallback" for w in out["warnings"])
+    assert out["quality"]["provider"] == "era5land" and "fallback" in out["quality"]["flags"]
 
 
-def test_live_eu_source_fills_station_gaps(monkeypatch):
+def test_live_eu_source_fills_station_gaps():
     import datasource
+    from data_sources.hub import Payload
 
-    def station(self, lat, lon, start, end):
-        days = [{"date": start + timedelta(days=i), "tmax": 14.0, "tmin": 4.0, "tmean": 9.0, "rain": 0.0, "et0": 2.0}
-                for i in range((end - start).days + 1)]
+    def station(q):
+        days = [{"date": q.start + timedelta(days=i), "tmax": 14.0, "tmin": 4.0, "tmean": 9.0, "rain": 0.0, "et0": 2.0}
+                for i in range((q.end - q.start).days + 1)]
         days[1]["rain"] = None
-        return {"station": {"id": "1"}, "days": days, "provenance": [], "warnings": []}
-    monkeypatch.setattr(datasource.LiveSource, "daily", station)
+        return Payload(days, [{"source": "FMI", "dataset": "stub"}], [], {"station": {"id": "1"}})
     src = datasource.LiveEuSource(eu_data=EuData(era5=StubEra5()))
+    src.hub.register(_fmi(station))
     out = src.daily(60.45, 22.27, date(2026, 6, 1), date(2026, 6, 3))
     assert out["days"][1]["rain"] == 1.0 and out["days"][0]["rain"] == 0.0
-    assert any(w["code"] == "eu_gap_fill" for w in out["warnings"])
+    assert out["days"][1]["filled"] == {"rain": "era5land"} and out["days"][0]["src"] == "fmi"
+    assert any(w["code"] == "gap_fill" for w in out["warnings"])
 
 
 def test_met_to_row_keeps_missing_values_missing():

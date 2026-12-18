@@ -63,6 +63,18 @@ class LocalServices:
             "context": lambda: explorer.context(lat, lon), "climate": lambda: explorer.climate(lat, lon),
         }
 
+    def data(self, variable: str, lat: float | None = None, lon: float | None = None, start: date | None = None,
+             end: date | None = None, **params) -> dict:
+        """Any variable from the unified data layer, with quality flags, provenance and the attempt trail."""
+        return self.source.answer(variable, lat, lon, start, end, **params).as_dict()
+
+    def data_sources(self, probe: bool = False) -> dict:
+        hub = self.source.hub
+        out = {"variables": hub.describe(), "health": hub.health()}
+        if probe:
+            out["probe"] = hub.probe()
+        return out
+
     def season_status(self, lat: float, lon: float, crop: str | None) -> dict:
         """Effective temperature sum so far this year, and frost nights in the forecast."""
         from fieldwater.evapotranspiration import CROPS
@@ -113,8 +125,12 @@ class LocalServices:
 
     def issue_receipt(self, inputs: dict, result: dict) -> str:
         src = self.source
-        sources = ([datasource.sample_provenance("Sample soil and weather")] if src.mode == "sample" else
-                   [{"source": "FMI", "dataset": "Daily observations and point forecast", "license": "CC BY 4.0"}])
+        if src.mode == "sample":
+            sources = [datasource.sample_provenance("Sample soil and weather")]
+        else:  # the weather chain as configured: national first, European fallback and gap fill
+            sources = [{"source": c.provider, "dataset": c.label, "license": c.licence, "tier": c.tier.name.lower()}
+                       for v in ("weather.daily", "weather.forecast", "soil.class")
+                       for c in src.hub.capabilities(v) if c.tier.name != "SAMPLE"]
         receipt = receipts.seal(inputs, result, sources, METHODS)
         self.receipts[receipt["body"]["id"]] = receipt
         return receipt["body"]["id"]

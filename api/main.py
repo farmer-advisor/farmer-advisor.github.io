@@ -1,7 +1,8 @@
 """HTTP API for the Finnish field advisor.
 
 Run from the repo root:  PYTHONPATH=engine:api:. uvicorn main:app --reload --port 8000
-Data:                    FIELD_DATA=sample (default, offline) or FIELD_DATA=live (FMI, MML, GTK)
+Data:                    FIELD_DATA=sample (default, offline) or FIELD_DATA=live (all Finnish and European
+                         sources through the unified data layer, see api/datasource.py and /api/data/sources)
 Debug output:            set FIELD_DEBUG=1
 Cross-origin web app:    CORS_ORIGINS=https://farmer-advisor.github.io (comma separated; unset = same origin only)
 """
@@ -18,6 +19,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 
+import data_api
 import explorer
 import national
 import datasource
@@ -40,6 +42,7 @@ if CORS_ORIGINS:  # for a web app on another host, such as the GitHub Pages site
     log.info("CORS allowed for %s", CORS_ORIGINS)
 app.include_router(explorer.router)
 app.include_router(national.router)
+app.include_router(data_api.router)
 services = LocalServices()
 
 

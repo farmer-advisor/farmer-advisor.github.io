@@ -1,5 +1,6 @@
 """get_field_environment. Spec: spec/agent/tools/03-get-field-environment.md"""
 import logging
+from concurrent.futures import ThreadPoolExecutor
 
 from pydantic import Field
 
@@ -46,14 +47,23 @@ class GetFieldEnvironment(Tool):
         if not services.covered(args.lat, args.lon):
             return refused("This location is outside the covered region.")
         values, statements, sources, warnings = {}, [], [], {}
-        for name, load in services.explorer_sections(args.lat, args.lon).items():
+        sections = services.explorer_sections(args.lat, args.lon)
+        # Sections load in parallel: each one waits on a different provider.
+        with ThreadPoolExecutor(max_workers=len(sections) or 1) as pool:
+            futures = {name: pool.submit(load) for name, load in sections.items()}
+        for name, fut in futures.items():
             try:
-                s = load()
+                s = fut.result()
                 if not s["data"]:
                     raise LookupError(s["status"])
                 values[name] = key_values(name, s["data"])
                 statements += [{"section": name, "text": x["text"], "kind": x["kind"], "basis": x["basis"]} for x in s["data"]["statements"]]
-                sources += [{"section": name, "dataset": p["dataset"], "retrievedAt": p["retrievedAt"]} for p in s["provenance"]]
+                sources += [{"section": name, "source": p.get("source"), "dataset": p["dataset"],
+                             "retrievedAt": p.get("retrievedAt")} for p in s["provenance"]]
+                q = s.get("quality")
+                if isinstance(q, dict) and "flags" in q:
+                    values[name]["dataQuality"] = {"provider": q["provider"], "confidence": q["confidence"],
+                                                   "flags": q["flags"]}
                 warnings.update({w["code"]: w["message"] for w in s["warnings"]})
             except Exception as exc:
                 log.warning("section=%s failed: %s", name, type(exc).__name__)

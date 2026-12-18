@@ -232,3 +232,17 @@ def test_fertiliser_plan_flags_winter_ban(call):
 def test_fertiliser_plan_refuses_pesticide(call):
     r = call("check_fertiliser_plan", kind="plant_protection_product", on="2026-06-01", crop="oats", solubleNKgHa=0)
     assert r["status"] == "refused"
+
+
+def test_field_data_tool_reports_source_and_quality(call):
+    r = call("get_field_data", variable="weather.daily", lat=60.81, lon=23.49)
+    assert r["status"] == "ok" and r["data"]["quality"]["provider"] == "sample"
+    assert len(r["data"]["data"]) == 30 and "sample" in r["summary"]
+    assert call("get_field_data", variable="soil.class")["status"] == "refused"
+    assert call("get_field_data", variable="weather.daily", lat=59.33, lon=18.07)["status"] == "refused"
+
+
+def test_data_sources_tool_lists_chains(call):
+    r = call("check_data_sources", variable="weather.daily")
+    chain = [s["provider"] for s in r["data"]["chains"][0]["chain"]]
+    assert chain[0] == "fmi" and "era5land" in chain and chain[-1] == "sample"

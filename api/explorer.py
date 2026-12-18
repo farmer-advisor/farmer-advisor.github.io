@@ -2,13 +2,13 @@
 from __future__ import annotations
 
 import logging
-import math
 from datetime import date, datetime, timedelta, timezone
 from typing import Callable, Optional
 
 from fastapi import APIRouter, HTTPException, Query
 
 import datasource
+from data_sources.fi.http import ProviderError
 from fieldwater.domain import DayWeather
 from fieldwater.evapotranspiration import CROPS
 from fieldwater.season import effective_temperature_sum, frost_nights, thermal_growing_season_start
@@ -29,14 +29,27 @@ def section(lat: float, lon: float, build: Callable[[], dict]) -> dict:
     now = datetime.now(timezone.utc).isoformat()
     if not src.covered(lat, lon):
         return {"status": "out_of_coverage", "data": None, "warnings": [], "provenance": [], "generatedAt": now}
-    out = build()
-    return {"status": "ok", "data": out["data"], "warnings": out["warnings"], "provenance": out["provenance"],
-            "generatedAt": now}
+    try:
+        out = build()
+    except ProviderError as exc:  # every source in the chain failed: say so instead of a 500
+        log.warning("explorer section failed at %.3f,%.3f: %s", lat, lon, exc)
+        return {"status": "error", "data": None, "warnings": [{"code": "unavailable", "message": str(exc)}],
+                "provenance": [], "generatedAt": now}
+    res = {"status": out.get("status", "ok"), "data": out["data"], "warnings": out["warnings"],
+           "provenance": out["provenance"], "generatedAt": now}
+    if out.get("quality"):
+        res["quality"] = out["quality"]
+    return res
 
 
-def sample_only(dataset: str) -> dict:
-    warn = [datasource.SAMPLE_WARNING] + ([NOT_CONNECTED] if datasource.current().mode == "live" else [])
-    return {"warnings": warn, "provenance": [datasource.sample_provenance(dataset)]}
+def from_answer(ans, data: dict) -> dict:
+    """A hub answer as a section body: data plus its warnings, provenance and quality."""
+    return {"data": data, "warnings": ans.warnings, "provenance": ans.provenance, "quality": datasource.summary(ans),
+            "status": "ok" if ans.status != "unavailable" else "unavailable"}
+
+
+def basis(ans, real: str) -> str:
+    return "Sample data" if "sample" in ans.flags else real
 
 
 Lat, Lon = Query(ge=-90, le=90), Query(ge=-180, le=180)
@@ -65,7 +78,7 @@ def soil_data(lat: float, lon: float) -> dict:
                 "classes": datasource.soil_class_names(),
                 "statements": [statement("soil-1", f"{sc.label} ({sc.name_fi}) holds about {sc.awc_mm_per_mm * 1000:.0f} mm "
                                          f"of plant-available water per metre of soil.", "mapped", s["basis"])]}
-    return {"data": data, "warnings": s["warnings"], "provenance": s["provenance"]}
+    return {"data": data, "warnings": s["warnings"], "provenance": s["provenance"], "quality": s.get("quality")}
 
 
 @router.get("/api/explorer/soil")
@@ -89,9 +102,18 @@ def weather(lat: float = Lat, lon: float = Lon, start: Optional[date] = None, en
         w = datasource.current().daily(lat, lon, start, end)
         rows = w["days"]
 
+        main_src = (w.get("quality") or {}).get("provider")
+
+        def point(r, key):
+            p = {"t": r["date"].isoformat(), "v": r[key]}
+            src = r.get("filled", {}).get(key) or r.get("src")
+            if src and src != main_src:
+                p["src"] = src  # provenance per value: only marked where it differs from the main source
+            return p
+
         def series(id_, label, unit, kind, key):
             return {"id": id_, "label": label, "unit": unit, "kind": kind,
-                    "points": [{"t": r["date"].isoformat(), "v": r[key]} for r in rows if r.get(key) is not None]}
+                    "points": [point(r, key) for r in rows if r.get(key) is not None]}
         rain = sum(r["rain"] or 0 for r in rows)
         et = sum(r["et0"] or 0 for r in rows)
         # Effective temperature sum counts from 1 January of the end year, the way FMI reports it.
@@ -115,7 +137,7 @@ def weather(lat: float = Lat, lon: float = Lon, start: Optional[date] = None, en
                           "Station precipitation and FAO-56 reference ET"),
                 statement("wx-2", f"Effective temperature sum since 1 January: {ets:.0f} degree days above 5 C.",
                           "derived", "Daily mean temperature")]}
-        return {"data": data, "warnings": w["warnings"], "provenance": w["provenance"]}
+        return {"data": data, "warnings": w["warnings"], "provenance": w["provenance"], "quality": w.get("quality")}
     return section(lat, lon, build)
 
 
@@ -135,92 +157,71 @@ def forecast(lat: float = Lat, lon: float = Lon, crop: Optional[str] = None):
             worst = min(frost, key=lambda x: x["tMinC"])
             data["statements"].append(statement("fc-2", f"Frost risk on {len(frost)} night(s); coldest "
                                                 f"{worst['tMinC']} C on {worst['date']}.", "forecast", "Forecast minimum temperature"))
-        return {"data": data, "warnings": f["warnings"], "provenance": f["provenance"]}
+        return {"data": data, "warnings": f["warnings"], "provenance": f["provenance"], "quality": f.get("quality")}
     return section(lat, lon, build)
 
 
 @router.get("/api/explorer/groundwater")
 def groundwater(lat: float = Lat, lon: float = Lon, radiusKm: float = Query(15, ge=1, le=50)):
     def build():
-        end = today() - timedelta(days=1)
-        points = []
-        for i in range(0, 730, 10):
-            d = end - timedelta(days=729 - i)
-            # Finnish groundwater peaks after snowmelt (May) and in late autumn.
-            doy = d.timetuple().tm_yday
-            points.append({"t": d.isoformat(), "v": round(2.5 - 0.5 * math.cos(2 * math.pi * (doy - 130) / 365)
-                                                          - 0.2 * math.cos(4 * math.pi * (doy - 130) / 365), 2)})
-        well = {"site": {"network": "SAMPLE", "id": "P1", "name": "Sample groundwater tube", "lat": lat + 0.02,
-                         "lon": lon + 0.02, "distanceKm": 2.5},
-                "wellDepthM": 8, "aquifer": "Sample esker aquifer",
-                "latest": {"date": points[-1]["t"], "depthToWaterM": points[-1]["v"], "approval": "provisional"},
-                "change30dM": round(points[-1]["v"] - points[-4]["v"], 2),
-                "trend": {"slopeMPerYear": 0.0, "years": 2, "n": len(points), "method": "Not calculated for sample data"},
-                "series": {"id": "dtw", "label": "Depth to water", "unit": "m", "kind": "observed", "points": points}}
-        data = {"searchRadiusKm": radiusKm, "wells": [well], "statements": [statement(
+        ans = datasource.current().answer("groundwater.level", lat, lon, today=today(), radiusKm=radiusKm)
+        if not ans.ok:
+            return {**from_answer(ans, None), "status": "unavailable"}
+        data = {"searchRadiusKm": radiusKm, "wells": ans.data.get("wells", []), "statements": [statement(
             "gw-1", "Groundwater levels in Finland are monitored by SYKE and the ELY Centres; a tube shows the "
-            "aquifer at that point, not the water table under a field.", "interpretation", "Sample data")]}
-        return {"data": data, **sample_only("Sample groundwater (SYKE monitoring planned)")}
+            "aquifer at that point, not the water table under a field.", "interpretation",
+            basis(ans, "Groundwater monitoring network"))]}
+        return from_answer(ans, data)
     return section(lat, lon, build)
 
 
 @router.get("/api/explorer/context")
 def context(lat: float = Lat, lon: float = Lon):
     def build():
-        data = {"groundwaterArea": {"inside": False, "name": None, "class": None},
-                "natura2000": {"inside": False, "name": None},
-                "floodRisk": {"inside": False, "returnPeriodYears": None},
-                "drought": {"date": today().isoformat(), "soilMoistureAnomaly": -0.4, "level": "watch"},
-                "statements": [statement("ctx-1", "Not inside a classified groundwater area, Natura 2000 site or "
-                                         "flood risk area (sample answer).", "mapped", "Sample data")]}
-        return {"data": data, **sample_only("Sample context (SYKE and EDO layers planned)")}
+        src = datasource.current()
+        found = src.hub.get_many({
+            "areas": src.hub_query("context.areas", lat, lon, today=today()),
+            "drought": src.hub_query("drought.index", lat, lon, today=today())})
+        areas, drought = found["areas"], found["drought"]
+        if not areas.ok and not drought.ok:
+            return {**from_answer(areas, None), "status": "unavailable"}
+        a = areas.data or {}
+        data = {"groundwaterArea": a.get("groundwaterArea"), "natura2000": a.get("natura2000"),
+                "floodRisk": a.get("floodRisk"), "drought": drought.data, "statements": []}
+        if areas.ok:
+            inside = [n for n, k in (("a classified groundwater area", "groundwaterArea"), ("a Natura 2000 site", "natura2000"),
+                                     ("a flood risk area", "floodRisk")) if (a.get(k) or {}).get("inside")]
+            text = ("Inside " + ", ".join(inside) + "." if inside else
+                    "Not inside a classified groundwater area, Natura 2000 site or flood risk area.")
+            if "sample" in areas.flags:
+                text = text[:-1] + " (sample answer)."
+            data["statements"].append(statement("ctx-1", text, "mapped", basis(areas, "Environmental area layers")))
+        out = from_answer(areas if areas.ok else drought, data)
+        if areas.ok and drought.ok:
+            out["provenance"] = areas.provenance + drought.provenance
+            out["warnings"] = areas.warnings + [w for w in drought.warnings if w not in areas.warnings]
+            out["quality"] = {"areas": datasource.summary(areas), "drought": datasource.summary(drought)}
+        return out
     return section(lat, lon, build)
-
-
-def _eu_climate(lat: float, lon: float) -> Optional[dict]:
-    """ERA5-Land monthly precipitation when the European sources are switched on (FIELD_EU=1)."""
-    src = datasource.current()
-    if not getattr(src, "eu", False):
-        return None
-    try:
-        c = src.climate(lat, lon, today())
-    except Exception as exc:  # any provider failure falls back to the sample section below
-        log.warning("ERA5-Land climate failed, using sample normals: %s", exc)
-        return None
-    month = today().month
-    monthly = [{"month": i + 1, "normalMm": c["normal"][i], "thisYearMm": c["thisYear"][i],
-                "lastYearMm": c["lastYear"][i]} for i in range(12)]
-    this = sum(m["thisYearMm"] or 0 for m in monthly[: month - 1])
-    norm = sum(c["normal"][: month - 1])
-    data = {"kind": "modelled", "monthly": monthly, "yearToDate": {
-        "thisYearMm": round(this, 1), "normalMm": round(norm, 1), "pctOfNormal": round(100 * this / norm) if norm else None},
-        "statements": [statement("clim-1", "Precipitation is compared with the 1991-2020 ERA5-Land normal for this "
-                                 "0.1 degree grid cell.", "estimated", "ERA5-Land reanalysis")]}
-    return {"data": data, "warnings": [{"code": "reanalysis", "message":
-                                        "Reanalysis, not a station record; FMI normals are better where a station is near."}],
-            "provenance": [{"source": "era5land", "dataset": "ERA5-Land 1991-2020 and recent years",
-                            "url": "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-timeseries",
-                            "license": "CC-BY 4.0", "attribution": "Contains modified Copernicus Climate Change "
-                            "Service information", "retrievedAt": datetime.now(timezone.utc).isoformat(),
-                            "cache": {"hit": False, "ageSeconds": 0}, "notes": []}]}
 
 
 @router.get("/api/explorer/climate")
 def climate(lat: float = Lat, lon: float = Lon):
     def build():
-        eu = _eu_climate(lat, lon)
-        if eu:
-            return eu
-        # Shape of a southern Finnish 1991-2020 normal; real values come from FMI's climate normals.
-        normal = [55, 40, 37, 33, 38, 66, 77, 80, 60, 74, 68, 59]
+        ans = datasource.current().climate(lat, lon, today())
+        if not ans.ok:
+            return {**from_answer(ans, None), "status": "unavailable"}
+        c = ans.data
         month = today().month
-        monthly = [{"month": i + 1, "normalMm": n,
-                    "thisYearMm": round(n * (0.8 + 0.05 * (i % 7)), 1) if i + 1 < month else None,
-                    "lastYearMm": round(n * (1.1 - 0.04 * (i % 6)), 1)} for i, n in enumerate(normal)]
-        this, norm = sum(m["thisYearMm"] or 0 for m in monthly), sum(normal[: month - 1])
-        data = {"kind": "estimated", "monthly": monthly, "yearToDate": {
-            "thisYearMm": round(this, 1), "normalMm": norm, "pctOfNormal": round(100 * this / norm) if norm else None},
-            "statements": [statement("clim-1", "Precipitation is compared with a sample 1991-2020 normal.", "estimated",
-                                     "Sample data")]}
-        return {"data": data, **sample_only("Sample climate normals (FMI normals planned)")}
+        monthly = [{"month": i + 1, "normalMm": c["normal"][i], "thisYearMm": c["thisYear"][i],
+                    "lastYearMm": c["lastYear"][i]} for i in range(12)]
+        this = sum(m["thisYearMm"] or 0 for m in monthly[: month - 1])
+        norm = sum(c["normal"][: month - 1])
+        sample = "sample" in ans.flags
+        text = ("Precipitation is compared with a sample 1991-2020 normal." if sample else
+                f"Precipitation is compared with the 1991-2020 normal from {ans.provider}.")
+        data = {"kind": "estimated" if sample else "modelled", "monthly": monthly, "yearToDate": {
+            "thisYearMm": round(this, 1), "normalMm": round(norm, 1), "pctOfNormal": round(100 * this / norm) if norm else None},
+            "statements": [statement("clim-1", text, "estimated", basis(ans, "Climate reanalysis"))]}
+        return from_answer(ans, data)
     return section(lat, lon, build)

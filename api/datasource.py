@@ -1,104 +1,121 @@
 """Where data comes from. One object answers every question the API and the agent tools ask.
 
-FIELD_DATA=sample (default)  synthetic Finnish data, works offline
-FIELD_DATA=live              FMI weather and forecast, MML place search (with MML_API_KEY),
-                             GTK soil map; sections without a live adapter yet fall back to sample
-                             data and say so in a warning
-FIELD_EU=1 (with live)       add the European sources as fallbacks and gap fillers: ERA5-Land
-                             history (needs CDSAPI_KEY), ECMWF open-data forecast (needs eccodes),
-                             SoilGrids soil, and ERA5-Land climate normals. National data stays first.
+Every source class is a thin face on the unified data layer (engine/data_sources/hub): a registry of all
+Finnish and European providers with priority and fallback chains, gap filling, caching, rate limits, circuit
+breakers, health checks and provenance on every value.
+
+FIELD_DATA=sample (default)  synthetic Finnish data, works offline, never calls a provider
+FIELD_DATA=live              national providers first (FMI, GTK, MML, Syke, Ruokavirasto, Traficom, Luke,
+                             Statistics Finland), European ones (ERA5-Land, ECMWF, SoilGrids, LUCAS, AGRI4CAST,
+                             Sentinel-2, Eurostat) as fallback and gap fill. Sources without credentials are skipped.
+FIELD_EU=0 (with live)       switch the European tier off
+FIELD_CACHE_DIR=/path        keep the answer cache on disk between restarts
+FIELD_DEBUG=1                log every provider attempt, with tracebacks in the attempt trail
 """
 from __future__ import annotations
 
 import logging
 import os
-from datetime import date, datetime, timezone
+from datetime import date, timedelta
+from typing import Any, Optional
 
-from fieldwater.soils import SOIL_CLASSES
-from data_sources.fi import fmi, gtk, mml, places, region, synthetic
+from data_sources.fi import region, synthetic
 from data_sources.fi.http import ProviderError
+from data_sources.hub import Answer, DataHub, Query, default_hub
+from data_sources.hub.adapters_sample import SAMPLE_WARNING, sample_provenance  # noqa: F401  (re-exported)
+from fieldwater.soils import SOIL_CLASSES
 
 log = logging.getLogger("datasource")
-SAMPLE_WARNING = {"code": "sample", "message": "Synthetic sample data, not measurements."}
 
 
-def sample_provenance(dataset: str) -> dict:
-    return {"source": "sample", "dataset": dataset, "url": None, "license": "Synthetic sample data",
-            "attribution": "Synthetic sample data", "retrievedAt": datetime.now(timezone.utc).isoformat(),
-            "cache": {"hit": False, "ageSeconds": 0}, "notes": []}
+def _national_connector(name: str, factory):
+    """Share connector instances with the national routes (and their test fixtures)."""
+    import national  # api module; imported late to avoid a cycle
+    return national.connector(name, factory)
 
 
-class SampleSource:
+def summary(ans: Answer) -> dict:
+    """Quality and trail of an answer, small enough to put in every API response."""
+    return {**ans.quality(), "attempts": [a.as_dict() for a in ans.attempts]}
+
+
+class HubSource:
+    """Asks the hub and returns the dict shapes the explorer, services and agent tools already use."""
     mode = "sample"
+    eu = False
 
+    def __init__(self, hub: Optional[DataHub] = None, **hub_kw: Any):
+        self.hub = hub or default_hub(self.mode, self.eu, connector=_national_connector, **hub_kw)
+
+    # -- generic -------------------------------------------------------------------------------
+    def answer(self, variable: str, lat: float | None = None, lon: float | None = None, start: date | None = None,
+               end: date | None = None, **params: Any) -> Answer:
+        return self.hub.get(variable, lat, lon, start, end, **params)
+
+    @staticmethod
+    def hub_query(variable: str, lat: float | None = None, lon: float | None = None, start: date | None = None,
+                  end: date | None = None, **params: Any) -> Query:
+        return Query.make(variable, lat, lon, start, end, **params)
+
+    def _required(self, ans: Answer, what: str) -> Answer:
+        if not ans.ok:
+            errors = "; ".join(f"{e['provider']}: {e['message']}" for e in ans.errors()) or "no source available"
+            raise ProviderError("hub", f"{what} unavailable ({errors})")
+        return ans
+
+    # -- the questions the app asks -----------------------------------------------------------
     def covered(self, lat: float, lon: float) -> bool:
         return region.covered(lat, lon)
 
     def places(self, query: str) -> list[dict]:
-        return places.find(query)
+        ans = self.answer("place.search", text=query)
+        return ans.data or []
 
     def stations(self) -> list[dict]:
-        return synthetic.stations()
+        return synthetic.stations() if self.mode == "sample" else []  # live: FMI stations are found per request
 
     def daily(self, lat: float, lon: float, start: date, end: date) -> dict:
-        near = min(synthetic.stations(), key=lambda s: fmi._distance_km(lat, lon, s["lat"], s["lon"]))
-        km = round(fmi._distance_km(lat, lon, near["lat"], near["lon"]), 1)
-        return {"station": {**near, "distanceKm": km}, "days": synthetic.days(start, end, lat, lon),
-                "provenance": [sample_provenance("Sample daily weather")], "warnings": [SAMPLE_WARNING]}
+        ans = self._required(self.answer("weather.daily", lat, lon, start, end), "Daily weather")
+        return {"station": ans.meta.get("station"), "days": ans.data, "provenance": ans.provenance,
+                "warnings": ans.warnings + self._flag_warnings(ans), "quality": summary(ans)}
 
     def forecast(self, lat: float, lon: float, today: date, n: int = 7) -> dict:
-        from datetime import timedelta
-        return {"days": synthetic.days(today, today + timedelta(days=n - 1), lat, lon),
-                "provenance": [sample_provenance("Sample forecast")], "warnings": [SAMPLE_WARNING]}
+        ans = self._required(self.answer("weather.forecast", lat, lon, today, today + timedelta(days=n - 1)),
+                             "The forecast")
+        return {"days": ans.data, "provenance": ans.provenance, "warnings": ans.warnings + self._flag_warnings(ans),
+                "quality": summary(ans)}
 
     def soil(self, lat: float, lon: float) -> dict:
-        return {"soilClass": synthetic.SOIL_CLASS, "basis": "Synthetic sample soil",
-                "provenance": [sample_provenance("Sample soil")], "warnings": [SAMPLE_WARNING]}
-
-
-class LiveSource(SampleSource):
-    """Real Finnish providers. Each method says in its warnings when it had to fall back."""
-    mode = "live"
-
-    def places(self, query: str) -> list[dict]:
-        try:
-            return mml.search(query)
-        except ProviderError as exc:
-            log.warning("place search fell back to the offline list: %s", exc)
-            return places.find(query)
-
-    def stations(self) -> list[dict]:
-        return []  # FMI stations are found per request, nearest first
-
-    def daily(self, lat: float, lon: float, start: date, end: date) -> dict:
-        obs = fmi.daily_observations(lat, lon, start, end)
-        fmi.add_et0(obs["days"], lat, lon)
-        return {"station": obs["station"], "days": obs["days"],
-                "provenance": [fmi.provenance("Daily weather observations")],
-                "warnings": [{"code": "et0_estimated", "message":
-                              "Reference ET uses FAO-56's method for missing radiation, humidity and wind."}]}
-
-    def forecast(self, lat: float, lon: float, today: date, n: int = 7) -> dict:
-        rows = [r for r in fmi.point_forecast(lat, lon, n + 1) if r["date"] >= today][:n]
-        fmi.add_et0(rows, lat, lon)
-        return {"days": rows, "provenance": [fmi.provenance("Point forecast")],
-                "warnings": [{"code": "pop_estimated", "message": "Chance of rain is estimated from wet hours."}]}
-
-    def soil(self, lat: float, lon: float) -> dict:
-        try:
-            hit = gtk.soil_at(lat, lon)
-        except ProviderError as exc:
-            log.warning("GTK soil lookup failed: %s", exc)
-            return {"soilClass": None, "basis": "Soil map unavailable", "provenance": [],
+        ans = self.answer("soil.class", lat, lon)
+        if not ans.ok:
+            return {"soilClass": None, "basis": "Soil map unavailable", "provenance": [], "quality": summary(ans),
                     "warnings": [{"code": "soil_unavailable", "message":
                                   "The soil map could not be read. Ask the grower for the soil test class."}]}
-        return {"soilClass": hit["soilClass"], "basis": f"GTK soil map: {hit['gtkName']}",
-                "provenance": [{"source": "GTK", "dataset": "Soil map (maaperäkartta)", "license": "CC BY 4.0",
-                                "attribution": "Geological Survey of Finland", "url": gtk.WFS,
-                                "retrievedAt": datetime.now(timezone.utc).isoformat(),
-                                "cache": {"hit": False, "ageSeconds": 0}, "notes": []}],
-                "warnings": [{"code": "soil_map_coarse", "message":
-                              "The soil map describes the subsoil roughly. The farm's soil test class is better."}]}
+        return {**ans.data, "provenance": ans.provenance, "warnings": ans.warnings + self._flag_warnings(ans),
+                "quality": summary(ans)}
+
+    def climate(self, lat: float, lon: float, today: date) -> Answer:
+        return self.answer("climate.monthly", lat, lon, today=today)
+
+    @staticmethod
+    def _flag_warnings(ans: Answer) -> list[dict]:
+        out = []
+        if "fallback" in ans.flags:
+            failed = [a.provider for a in ans.attempts if a.outcome in ("error", "empty")]
+            out.append({"code": "fallback", "message": f"Answered by {ans.provider}"
+                        + (f" because {', '.join(failed)} failed." if failed else " because better sources were unavailable.")})
+        if "stale_cache" in ans.flags:
+            out.append({"code": "stale_cache", "message": "Every provider failed; showing the last copy we had."})
+        return out
+
+
+class SampleSource(HubSource):
+    mode = "sample"
+
+
+class LiveSource(HubSource):
+    """National providers only (FIELD_EU=0)."""
+    mode = "live"
 
 
 class LiveEuSource(LiveSource):
@@ -109,73 +126,15 @@ class LiveEuSource(LiveSource):
     """
     eu = True
 
-    def __init__(self, eu_data=None):
-        from data_sources.eu.source import EuData
-        self.eu_data = eu_data or EuData()
-
-    @staticmethod
-    def _fallback(code: str, what: str, exc: Exception) -> dict:
-        log.warning("%s fell back to European data: %s", what, exc)
-        return {"code": code, "message": f"{what} unavailable from the national source, using European data instead."}
-
-    def daily(self, lat: float, lon: float, start: date, end: date) -> dict:
-        try:
-            out = super().daily(lat, lon, start, end)
-        except ProviderError as exc:
-            eu = self.eu_data.daily(lat, lon, start, end)  # raises if this fails too
-            return {"station": {"network": "ERA5-Land", "id": f"{lat:.1f},{lon:.1f}", "name": "ERA5-Land grid cell",
-                                "lat": round(lat, 1), "lon": round(lon, 1), "distanceKm": None},
-                    "days": eu["days"], "provenance": eu["provenance"],
-                    "warnings": [self._fallback("eu_daily", "Station weather", exc)] + eu["warnings"]}
-        # Fill days the station missed (no rain or no temperature) from ERA5-Land, and say so.
-        gaps = [r for r in out["days"] if r.get("rain") is None or r.get("tmax") is None]
-        if gaps:
-            try:
-                eu = {r["date"]: r for r in self.eu_data.daily(lat, lon, gaps[0]["date"], gaps[-1]["date"])["days"]}
-                filled = 0
-                for r in gaps:
-                    e = eu.get(r["date"])
-                    if e:
-                        for k in ("tmax", "tmin", "tmean", "rain", "et0"):
-                            if r.get(k) is None and e.get(k) is not None:
-                                r[k] = e[k]
-                        filled += 1
-                if filled:
-                    out["warnings"] = out["warnings"] + [{"code": "eu_gap_fill", "message":
-                                                          f"{filled} day(s) filled from ERA5-Land."}]
-                    out["provenance"] = out["provenance"] + self.eu_data.daily(
-                        lat, lon, gaps[0]["date"], gaps[-1]["date"])["provenance"]
-            except ProviderError as exc:
-                log.info("ERA5-Land gap fill skipped: %s", exc)
-        return out
-
-    def forecast(self, lat: float, lon: float, today: date, n: int = 7) -> dict:
-        try:
-            return super().forecast(lat, lon, today, n)
-        except ProviderError as exc:
-            eu = self.eu_data.forecast(lat, lon, today, n)
-            return {**eu, "warnings": [self._fallback("eu_forecast", "The FMI forecast", exc)] + eu["warnings"]}
-
-    def soil(self, lat: float, lon: float) -> dict:
-        national = super().soil(lat, lon)
-        if national["soilClass"]:
-            return national
-        try:
-            eu = self.eu_data.soil(lat, lon)
-        except ProviderError as exc:
-            log.info("SoilGrids fallback failed too: %s", exc)
-            return national
-        return {**eu, "warnings": national["warnings"] + eu["warnings"]}
-
-    def climate(self, lat: float, lon: float, today: date) -> dict:
-        return self.eu_data.climate(lat, lon, today)
+    def __init__(self, eu_data=None, hub: Optional[DataHub] = None, **hub_kw: Any):
+        super().__init__(hub, eu_data=eu_data, **hub_kw)
 
 
-def from_env() -> SampleSource:
+def from_env() -> HubSource:
     mode = os.getenv("FIELD_DATA", "sample")
     if mode not in ("sample", "live"):
         raise ValueError(f"FIELD_DATA must be 'sample' or 'live', not '{mode}'")
-    eu = mode == "live" and os.getenv("FIELD_EU") == "1"
+    eu = mode == "live" and os.getenv("FIELD_EU", "1") != "0"
     log.info("data source: %s%s", mode, " + European fallbacks" if eu else "")
     if eu:
         return LiveEuSource()
@@ -187,10 +146,10 @@ def soil_class_names() -> list[dict]:
              "awcMmPerM": round(s.awc_mm_per_mm * 1000)} for s in SOIL_CLASSES.values()]
 
 
-_current: SampleSource | None = None
+_current: HubSource | None = None
 
 
-def current() -> SampleSource:
+def current() -> HubSource:
     """The data source the running app uses. Tests may replace it with use()."""
     global _current
     if _current is None:
@@ -198,6 +157,6 @@ def current() -> SampleSource:
     return _current
 
 
-def use(source: SampleSource) -> None:
+def use(source: HubSource) -> None:
     global _current
     _current = source
