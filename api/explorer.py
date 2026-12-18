@@ -173,6 +173,27 @@ def context(lat: float = Lat, lon: float = Lon):
                 "drought": {"date": today().isoformat(), "soilMoistureAnomaly": -0.4, "level": "watch"},
                 "statements": [statement("ctx-1", "Not inside a classified groundwater area, Natura 2000 site or "
                                          "flood risk area (sample answer).", "mapped", "Sample data")]}
+        src = datasource.current()
+        if getattr(src, "eu", False):
+            try:
+                eu = src.context(lat, lon, today())
+            except Exception as exc:  # keep the sample section if the European layers fail
+                log.warning("EU context failed: %s", exc)
+                eu = None
+            if eu and (eu["drought"] or eu["natura2000"]):
+                if eu["drought"]:
+                    data["drought"] = {k: eu["drought"].get(k) for k in ("date", "soilMoistureAnomaly", "level", "cdi", "cdiLabel")}
+                if eu["natura2000"]:
+                    data["natura2000"] = eu["natura2000"]
+                n = data["natura2000"]
+                data["statements"] = [statement("ctx-1", (f"Inside Natura 2000 site {n['name']} ({n['code']})."
+                                                          if n.get("inside") else "Not inside a Natura 2000 site (EEA)."),
+                                                "mapped", "EEA Natura 2000"),
+                                      statement("ctx-2", f"European Drought Observatory level: {data['drought'].get('level')}.",
+                                                "mapped", "EDO soil moisture anomaly")]
+                return {"data": data, "provenance": eu["provenance"],
+                        "warnings": eu["warnings"] + [{"code": "partly_sample", "message":
+                                                       "Groundwater area and flood risk are still sample answers."}]}
         return {"data": data, **sample_only("Sample context (SYKE and EDO layers planned)")}
     return section(lat, lon, build)
 

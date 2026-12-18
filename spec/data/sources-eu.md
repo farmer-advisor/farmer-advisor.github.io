@@ -70,15 +70,38 @@ follows. Every switch adds a warning that names the source, so the receipt shows
 
 - `PYTHONPATH=engine python -m data_sources.eu check` lists which sources have credentials and packages.
 - `PYTHONPATH=engine python -m data_sources.eu try eurostat` (or `cdse-stac`, `cdse-ndvi`, `era5land`,
-  `ecmwf-open`, `soilgrids`, `clms`, `eumetsat`) makes one small live call and prints the result or error.
+  `ecmwf-open`, `soilgrids`, `clms`, `eumetsat`, `openmeteo`, `edo`, `natura`, `cams`, `seasonal`, `glofas`, `cdse-swi`, `cdse-snow`, `cdse-dem`) makes one small live call and prints the result or error.
 - `FIELD_DEBUG=1` logs each request (secrets masked), its status, time and size, and adds the URL to errors.
 - Errors never raise out of a connector's public call: look at `result.error` (`source`, `message`,
   `status`, `retryable`). Missing credentials and packages say exactly what to set or install.
 
+## Round 2 additions (18 December 2026)
+
+| Source | Institute | What a Finnish field gets | Access | Licence and credit | Connector |
+|---|---|---|---|---|---|
+| Open-Meteo | Open-Meteo, serving ECMWF and Copernicus | ECMWF IFS daily forecast with chance of rain, ERA5-Land daily history with ET0, elevation (Copernicus DEM GLO-90) | Open, no key (non-commercial cap); `OPENMETEO_API_KEY` for commercial | CC BY 4.0, "Weather data by Open-Meteo.com" | `openmeteo.py` |
+| European Drought Observatory | JRC, CEMS | Soil moisture anomaly and Combined Drought Indicator at the field | Open WMS | JRC reuse (CC BY 4.0) | `edo.py` |
+| Natura 2000 sites | EEA | Whether the field is in or near a Natura 2000 site | Open ArcGIS REST | EEA reuse (CC BY 4.0) | `eea.py` |
+| CAMS solar radiation | ECMWF for CAMS | Daily global radiation from satellite, up to about 65 N | Free ADS account, `ADSAPI_KEY` | Copernicus licence | `cds_family.py` |
+| C3S seasonal anomalies | ECMWF for C3S | Temperature and rain tendency for the next 1-6 months | Free CDS account | CC-BY 4.0 | `cds_family.py` |
+| GloFAS discharge | ECMWF and JRC for CEMS | River discharge forecast for riverside fields | Free EWDS account, `EWDSAPI_KEY` | CC-BY 4.0 | `cds_family.py` |
+| CLMS Soil Water Index | EEA via CDSE | Soil water index with 5, 20 and 60 day memory (12.5 km) | CDSE OAuth client | Copernicus policy | `cdse.py` |
+| Sentinel-2 snow share, Sentinel-3 OLCI, Copernicus DEM GLO-30 | ESA via CDSE | Snow-free date of the field, regional chlorophyll, field elevation | CDSE OAuth client | Copernicus policy | `cdse.py` |
+| Eurostat presets | Eurostat | Organic area, fertiliser use, crop prices, farm land use, in addition to crop production | Open | Free reuse | `eurostat.py` |
+
+Fallback chains inside `EuData` (used by `LiveEuSource` when FMI fails or has gaps):
+
+- History: ERA5-Land through the CDS, then the same ERA5-Land through Open-Meteo.
+- Forecast: ECMWF open-data GRIB (needs eccodes), then the same IFS run through Open-Meteo, which also
+  carries a chance of rain.
+- Explorer context: drought level from EDO and Natura 2000 from the EEA, each failing on its own.
+
+Not taken on: EFAS (finer than GloFAS but needs a separate access request), H SAF products (FTP with
+a separate account; ASCAT soil moisture is covered through the EUMETSAT Data Store), and JRC MARS
+bulletins (PDF only).
+
 ## Not covered yet
 
-- European Drought Observatory (JRC) soil moisture anomaly for the explorer's context section.
-- EFAS flood layers and Copernicus Emergency Management.
 - HR-VPP and CLMS rasters decoded locally (needs rasterio); today they are requested and downloaded.
 - Live verification: this build environment could not reach the providers, so every connector is tested
   against recorded-format fixtures. Run the `try` commands above on a machine with internet first.

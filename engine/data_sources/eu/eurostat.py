@@ -97,6 +97,27 @@ class EurostatClient:
                                          "strucpro": ["AR", "YI_HU_EU", "PR_HU_EU"], "lastTimePeriod": str(last_years)})
 
 
+# Ready-made queries for Finland. Dataset codes from the Eurostat database (checked 2026-12).
+PRESETS = {
+    "crop_production_regions": ("apro_cpnh1", {"geo": list(FINLAND_NUTS2), "crops": ["C1300", "C1500", "C1100", "I1110"],
+                                               "strucpro": ["AR", "YI_HU_EU", "PR_HU_EU"], "lastTimePeriod": "10"}),
+    "crop_production_national": ("apro_cpsh1", {"geo": "FI", "strucpro": ["AR", "YI_HU_EU", "PR_HU_EU"],
+                                                "lastTimePeriod": "10"}),
+    "organic_area": ("org_cropar", {"geo": "FI", "lastTimePeriod": "10"}),
+    "fertiliser_use": ("aei_fm_usefert", {"geo": "FI", "lastTimePeriod": "10"}),
+    "crop_prices": ("apri_ap_crpouta", {"geo": "FI", "lastTimePeriod": "10"}),
+    "land_use_farms": ("ef_lus_main", {"geo": ["FI"] + list(FINLAND_NUTS2), "lastTimePeriod": "3"}),
+}
+
+
+def preset(name: str, client: "EurostatClient | None" = None) -> SourceResult:
+    if name not in PRESETS:
+        return SourceResult(error={"source": SOURCE, "message": f"eurostat: unknown preset {name}; "
+                                   f"known: {', '.join(PRESETS)}", "status": None, "retryable": False})
+    dataset, filters = PRESETS[name]
+    return (client or EurostatClient()).query(dataset, filters)
+
+
 def yield_baseline(rows: list[dict[str, Any]], crop: str, region: str) -> dict[str, Any] | None:
     """Mean, min and max yield (t/ha) over the years present, for a crop in a region."""
     ys = [(r["dims"]["time"], r["value"]) for r in rows

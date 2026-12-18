@@ -15,6 +15,7 @@ from ._http import ProviderError, log
 from .ecmwf import Era5LandClient, OpenForecastClient, daily_to_engine
 from .models import DailyMet, SourceResult
 from .soil_eu import SoilGridsClient
+from .openmeteo import OpenMeteoClient
 
 
 def met_to_row(d: DailyMet | dict, lat: float, elevation_m: float = 50.0) -> dict[str, Any]:
@@ -79,10 +80,11 @@ class EuData:
     """ERA5-Land history, ECMWF open forecast, SoilGrids soil; every answer carries provenance."""
 
     def __init__(self, era5: Era5LandClient | None = None, forecast: OpenForecastClient | None = None,
-                 soilgrids: SoilGridsClient | None = None):
+                 soilgrids: SoilGridsClient | None = None, openmeteo: OpenMeteoClient | None = None):
         self.era5 = era5 or Era5LandClient()
         self.open = forecast or OpenForecastClient()
         self.soilgrids = soilgrids or SoilGridsClient()
+        self.openmeteo = openmeteo or OpenMeteoClient()
         self._cache = _TTLCache(6 * 3600)  # ERA5-Land updates once a day; CDS requests take minutes
 
     def daily(self, lat: float, lon: float, start: date, end: date) -> dict:
@@ -95,8 +97,13 @@ class EuData:
             hit = self._cache.get((cell, year))  # (fetched_end, result) covering 1 Jan .. fetched_end
             if hit is None or hit[0] < want_end:
                 res = self.era5.daily(cell[0], cell[1], date(year, 1, 1), want_end)
-                if not res.ok:
-                    raise ProviderError("era5land", res.error["message"])
+                if not res.ok:  # CDS route down or not configured: same reanalysis through Open-Meteo
+                    log.info("ERA5-Land via CDS failed (%s); trying Open-Meteo", res.error["message"])
+                    om = self.openmeteo.history(lat, lon, date(year, 1, 1), want_end)
+                    if not om.ok:
+                        raise ProviderError("era5land", f"{res.error['message']}; {om.error['message']}")
+                    om.warnings.append("ERA5-Land read through Open-Meteo (the CDS route failed).")
+                    res = om
                 hit = (want_end, res)
                 self._cache.put((cell, year), hit)
             res = hit[1]
@@ -111,14 +118,43 @@ class EuData:
         res = self._cache.get(key)
         if res is None:
             res = self.open.daily(lat, lon, days=n + 1)
-            if not res.ok:
-                raise ProviderError("ecmwf_open", res.error["message"])
+            if not res.ok:  # GRIB route needs eccodes; Open-Meteo serves the same IFS run as JSON
+                om = self.openmeteo.forecast(lat, lon, days=n + 1)
+                if not om.ok:
+                    raise ProviderError("ecmwf_open", f"{res.error['message']}; {om.error['message']}")
+                res = om
             self._cache.put(key, res)
-        rows = [met_to_row(d, lat) for d in res.data]
+        rows = []
+        for d in res.data:
+            row = met_to_row({k: v for k, v in d.items() if k != "pop_pct"}, lat)
+            row["pop"] = d.get("pop_pct")
+            rows.append(row)
         rows = [r for r in rows if r["date"] >= today and r["rain"] is not None][:n]
-        return {"days": rows, "provenance": [p.model_dump() for p in res.provenance],
-                "warnings": [{"code": "eu", "message": w} for w in res.warnings]
-                + [{"code": "pop_missing", "message": "The ECMWF deterministic run gives no chance of rain."}]}
+        warnings = [{"code": "eu", "message": w} for w in res.warnings]
+        if all(r["pop"] is None for r in rows):
+            warnings.append({"code": "pop_missing", "message": "This forecast gives no chance of rain."})
+        return {"days": rows, "provenance": [p.model_dump() for p in res.provenance], "warnings": warnings}
+
+    def context(self, lat: float, lon: float, today: date) -> dict:
+        """EDO drought level and EEA Natura 2000 at the field; each part may fail on its own."""
+        from .edo import EdoClient
+        from .eea import EeaClient
+        out: dict[str, Any] = {"drought": None, "natura2000": None, "provenance": [], "warnings": []}
+        d = EdoClient().drought(lat, lon)
+        if d.ok:
+            out["drought"] = d.data
+            out["provenance"] += [p.model_dump() for p in d.provenance]
+        else:
+            out["warnings"].append({"code": "edo_unavailable", "message": d.error["message"]})
+        n = EeaClient().natura2000(lat, lon)
+        if n.ok:
+            sites = n.data["sites"]
+            out["natura2000"] = {"inside": bool(sites), "name": sites[0]["name"] if sites else None,
+                                 "code": sites[0]["code"] if sites else None}
+            out["provenance"] += [p.model_dump() for p in n.provenance]
+        else:
+            out["warnings"].append({"code": "natura_unavailable", "message": n.error["message"]})
+        return out
 
     def soil(self, lat: float, lon: float) -> dict:
         res: SourceResult = self.soilgrids.profile(lat, lon)

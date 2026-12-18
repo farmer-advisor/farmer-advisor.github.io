@@ -22,7 +22,7 @@ from .models import BBox, Point
 
 
 def check() -> int:
-    packages = {"cdsapi": "ERA5-Land downloads", "eccodes": "GRIB forecast decoding",
+    packages = {"xarray": "NetCDF (seasonal, GloFAS)", "cdsapi": "ERA5-Land downloads", "eccodes": "GRIB forecast decoding",
                 "jwt": "CLMS login (pip install 'pyjwt[crypto]')"}
     for s in SOURCES.values():
         creds = [c.split(" ")[0] for c in s.credentials]
@@ -66,6 +66,29 @@ def try_source(name: str, lat: float, lon: float) -> int:
     elif name == "eumetsat":
         from .eumetsat import EumetsatClient
         r = EumetsatClient().search("ascat_soil_moisture_12km", BBox.around(Point(lat=lat, lon=lon), 0.5), start, end)
+    elif name == "openmeteo":
+        from .openmeteo import OpenMeteoClient
+        r = OpenMeteoClient().forecast(lat, lon, days=3)
+    elif name == "edo":
+        from .edo import EdoClient
+        r = EdoClient().drought(lat, lon)
+    elif name == "natura":
+        from .eea import EeaClient
+        r = EeaClient().natura2000(lat, lon, buffer_m=1000)
+    elif name == "cams":
+        from .cds_family import CamsRadiation
+        r = CamsRadiation().daily(lat, lon, start, start + timedelta(days=6))
+    elif name == "seasonal":
+        from .cds_family import SeasonalOutlook
+        r = SeasonalOutlook().outlook(lat, lon)
+    elif name == "glofas":
+        from .cds_family import GlofasDischarge
+        r = GlofasDischarge().forecast(lat, lon)
+    elif name in ("cdse-swi", "cdse-snow", "cdse-dem"):
+        from .cdse import CdseClient
+        c, p = CdseClient(), Point(lat=lat, lon=lon)
+        r = (c.soil_water_index(p, start, end) if name == "cdse-swi" else
+             c.snow_fraction(p, start, end) if name == "cdse-snow" else c.elevation(p))
     else:
         print(f"unknown source {name}", file=sys.stderr)
         return 2
