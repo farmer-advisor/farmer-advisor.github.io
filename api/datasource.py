@@ -129,6 +129,9 @@ class LiveEuSource(LiveSource):
     def __init__(self, eu_data=None, hub: Optional[DataHub] = None, **hub_kw: Any):
         super().__init__(hub, eu_data=eu_data, **hub_kw)
 
+    def context(self, lat: float, lon: float, today: date) -> dict:
+        return self.eu_data.context(lat, lon, today)
+
 
 def from_env() -> HubSource:
     mode = os.getenv("FIELD_DATA", "sample")

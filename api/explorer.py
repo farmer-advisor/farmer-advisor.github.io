@@ -177,6 +177,7 @@ def groundwater(lat: float = Lat, lon: float = Lon, radiusKm: float = Query(15, 
 
 @router.get("/api/explorer/context")
 def context(lat: float = Lat, lon: float = Lon):
+    """Mapped rules and risks at the point. Each layer names its own source (meta.layerSources in /api/data)."""
     def build():
         src = datasource.current()
         found = src.hub.get_many({
@@ -186,21 +187,43 @@ def context(lat: float = Lat, lon: float = Lon):
         if not areas.ok and not drought.ok:
             return {**from_answer(areas, None), "status": "unavailable"}
         a = areas.data or {}
+        layer_src = areas.meta.get("layerSources", {})
         data = {"groundwaterArea": a.get("groundwaterArea"), "natura2000": a.get("natura2000"),
-                "floodRisk": a.get("floodRisk"), "drought": drought.data, "statements": []}
-        if areas.ok:
-            inside = [n for n, k in (("a classified groundwater area", "groundwaterArea"), ("a Natura 2000 site", "natura2000"),
-                                     ("a flood risk area", "floodRisk")) if (a.get(k) or {}).get("inside")]
-            text = ("Inside " + ", ".join(inside) + "." if inside else
-                    "Not inside a classified groundwater area, Natura 2000 site or flood risk area.")
-            if "sample" in areas.flags:
+                "floodRisk": a.get("floodRisk"), "drought": drought.data if drought.ok else None, "statements": []}
+        for extra in ("acidSulfateSoil", "peatArea"):
+            if a.get(extra) is not None:
+                data[extra] = a[extra]
+        said = []
+
+        def basis_of(key: str, real: str) -> str:
+            return "Sample data" if layer_src.get(key) == "sample" else real
+        gw, nat = a.get("groundwaterArea"), a.get("natura2000")
+        if gw is not None:
+            said.append(("Inside groundwater area {} (class {}).".format(gw.get("name"), gw.get("class")) if gw.get("inside")
+                         else "Not inside a classified groundwater area.", basis_of("groundwaterArea", "Syke groundwater areas")))
+        if nat is not None:
+            said.append(("Inside Natura 2000 site {}.".format(nat.get("name")) if nat.get("inside")
+                         else "Not inside a Natura 2000 site.", basis_of("natura2000", "Natura 2000 site layer")))
+        fl = a.get("floodRisk")
+        if fl is not None:
+            said.append(("Inside a flood risk area." if fl.get("inside") else "Not inside a flood risk area.",
+                         basis_of("floodRisk", "Flood risk areas")))
+        acid = a.get("acidSulfateSoil")
+        if acid and acid.get("mapped"):
+            said.append((f"Acid sulfate soil is mapped here (likelihood: {acid.get('probability') or 'see map'}); "
+                         "avoid deep ditching without advice.", "GTK acid sulfate soil map"))
+        if drought.ok and not ("sample" in drought.flags) and drought.data.get("level"):
+            said.append((f"European Drought Observatory level: {drought.data['level']}.", "EDO soil moisture anomaly"))
+        for i, (text, b) in enumerate(said):
+            if b == "Sample data":
                 text = text[:-1] + " (sample answer)."
-            data["statements"].append(statement("ctx-1", text, "mapped", basis(areas, "Environmental area layers")))
+            data["statements"].append(statement(f"ctx-{i + 1}", text, "mapped", b))
         out = from_answer(areas if areas.ok else drought, data)
         if areas.ok and drought.ok:
             out["provenance"] = areas.provenance + drought.provenance
             out["warnings"] = areas.warnings + [w for w in drought.warnings if w not in areas.warnings]
-            out["quality"] = {"areas": datasource.summary(areas), "drought": datasource.summary(drought)}
+            out["quality"] = {"areas": datasource.summary(areas), "drought": datasource.summary(drought),
+                              "layerSources": layer_src}
         return out
     return section(lat, lon, build)
 

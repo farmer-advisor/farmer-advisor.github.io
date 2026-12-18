@@ -24,7 +24,9 @@ _BUILTIN = [
     Variable("groundwater.level", "Groundwater level", "value", "m", ttl_s=86400, sample_in_live=True,
              description="Nearest monitoring tube: depth to water series and trend."),
     Variable("context.areas", "Protected and risk areas", "value", ttl_s=7 * 86400, sample_in_live=True,
-             description="Classified groundwater area, Natura 2000, flood risk area at the point."),
+             fuse_fields=("groundwaterArea", "natura2000", "floodRisk", "acidSulfateSoil", "peatArea"),
+             description="Classified groundwater area, Natura 2000, flood risk area, acid sulfate soil and peat at "
+             "the point. Each layer may come from a different source."),
     Variable("drought.index", "Drought and soil moisture", "value", ttl_s=86400, sample_in_live=True,
              description="Soil moisture anomaly and drought level."),
     Variable("hydrology.discharge", "River discharge", "value", "m3/s", ttl_s=3600,

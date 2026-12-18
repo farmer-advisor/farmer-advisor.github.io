@@ -52,6 +52,23 @@ published. Traficom says the data must not be used unlawfully or in ways that ri
 meant to be read through a user interface. The app shows the verdict with the source, and never claims it is a
 flight permission. The legal zones are in Finlex regulation OPS M1-29.
 
+## Second round (2026-12-18)
+
+| Module | Provider | What the advisor gets | Endpoint (verified 2026-12-17/18) | Licence |
+|---|---|---|---|---|
+| `fmi_more.py` | FMI | Soil temperature and moisture (hourly, nearest soil station), daily global radiation (MJ/m2), lightning within a radius, 1991-2020 monthly normals | `opendata.fmi.fi/wfs` stored queries `fmi::observations::soil::hourly::simple`, `::radiation::simple`, `::lightning::simple`, `::weather::monthly::30year::simple` | CC BY 4.0 |
+| `gtk.py` (fixed) | GTK | Soil type from the finest map that covers the point: 1:20 000, then 1:50 000, then 1:200 000 | `GTK_Maapera_WFS` types `maapera_20k_maalajit`, `maapera_50k_maalajit`, `maapera_200k_maalajit` (the old default name did not exist) | CC BY 4.0 |
+| `context_fi.py` | Syke, GTK | Groundwater area (name, class 1/2/1E/2E/E, status), Natura 2000 site, acid sulfate soil, studied peat area | ArcGIS `TaustaAineisto/Pohjavesialueet/MapServer/0`, `Tukes/TUKES_UUSI/MapServer/11`; GTK WFS `happamat_sulfaattimaat_250k_alueet`, `tutkitut_turvealueet` | CC BY 4.0 |
+| `digitraffic.py` | Fintraffic | Current air temperature, dew point, humidity, wind and rain at the nearest road weather station (about 350 stations) | `tie.digitraffic.fi/api/weather/v1/stations` and `/stations/{id}/data` | CC BY 4.0 |
+| `mml_more.py` | MML | Elevation, relief and slope around the field (2 m model); property parcel and property id | WCS `avoin-karttakuva.maanmittauslaitos.fi/ortokuvat-ja-korkeusmallit/wcs/v2`; OGC API `avoin-paikkatieto.maanmittauslaitos.fi/kiinteisto-avoin/simple-features/v3` | CC BY 4.0, needs `MML_API_KEY` |
+
+The explorer's context section now uses `context_fi` in live mode. Flood risk and drought there are still
+sample values and say so.
+
+MML coverage and collection ids could not be read without a key. They are found at run time and can be
+pinned with `MML_DEM_COVERAGE`, `MML_DEM_FORMAT` and `MML_PARCEL_COLLECTION`. FMI soil and radiation keep
+FMI's own parameter names; the live check prints them.
+
 ## API routes
 
 All five work only with `FIELD_DATA=live`. In sample mode they answer `status: "sample_mode"` without touching
@@ -64,6 +81,13 @@ the network.
 | `GET /api/explorer/hydrology?lat&lon&days` | Syke |
 | `GET /api/explorer/regional-yields?region&crop&year` | Luke |
 | `GET /api/explorer/input-prices?item&periods` | Statistics Finland |
+| `GET /api/explorer/road-weather?lat&lon` | Digitraffic |
+| `GET /api/explorer/terrain?lat&lon&halfM` | MML elevation |
+| `GET /api/explorer/property?lat&lon` | MML property parcels |
+| `GET /api/explorer/lightning?lat&lon&hours&radiusKm` | FMI |
+| `GET /api/explorer/soil-station?lat&lon&hours` | FMI |
+| `GET /api/explorer/normals?lat&lon` | FMI |
+| `GET /api/explorer/context` (live mode) | Syke and GTK layers |
 
 A failing provider gives `status: "error"` (or `"partial"`) with an `errors` list holding the provider, the
 request URL and a hint. Set `FIELD_DEBUG=1` to log every request and add the traceback to the error.
@@ -73,6 +97,8 @@ request URL and a hint. Set `FIELD_DEBUG=1` to log every request and add the tra
 | Source | Reason |
 |---|---|
 | Syke groundwater levels (POVET) | Not in the open hydrology API; the groundwater transfer API carries batches, not a level series |
-| Syke context layers (groundwater areas, Natura 2000, flood risk) | Next step: WFS layers on `paikkatieto.ymparisto.fi` for the explorer's context section |
+| Syke flood risk areas | Syke's old ArcGIS server lists no services any more and its replacement URLs are not published yet |
+| FMI radar precipitation | The radar queries return GeoTIFF images; reading them needs a raster library, planned with the data layer |
+| SMEAR / ICOS stations | Research stations with few sites; low value for single fields compared with FMI and Digitraffic |
 | Ruokavirasto plant protection product register | No open API found |
 | Copernicus, ECMWF, JRC, ESDAC, EUMETSAT | Covered by the European connectors work |

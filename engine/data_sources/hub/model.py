@@ -109,6 +109,8 @@ class Payload:
             return True
         if isinstance(d, dict) and set(d) >= {"soilClass"} and d.get("soilClass") is None:
             return True
+        if isinstance(d, dict) and all(v is None for v in d.values()):
+            return True  # a layered answer where every layer failed
         return False
 
 

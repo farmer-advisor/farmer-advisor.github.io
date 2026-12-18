@@ -297,6 +297,22 @@ class DataHub:
             if q.start and q.end and find_gaps(data, var.fuse_fields, q.start, q.end):
                 flags.append("incomplete")
                 status = "partial"
+        elif var.shape == "value" and var.fuse_fields and isinstance(data, dict):
+            data, extra, layer_src = self._fuse_layers(q, var, primary_cap, data, caps, attempts)
+            for cap, payload in extra:
+                contributors.append(cap.provider)
+                provenance += payload.provenance
+                warnings += [w for w in payload.warnings if w not in warnings]
+            if extra:
+                flags.append("gap_filled")
+            primary.meta = {**primary.meta, "layerSources": layer_src}
+            if "sample" in layer_src.values() and primary_cap.kind != "sample":
+                flags.append("partly_sample")
+                sampled = sorted(k for k, v in layer_src.items() if v == "sample")
+                warnings.append({"code": "partly_sample", "message":
+                                 f"{', '.join(sampled)}: no live source answered; sample values shown."})
+            if any(data.get(k) is None for k in var.fuse_fields if k in layer_src or k in data):
+                flags.append("incomplete")
         ans = Answer(q, status, data, primary_cap.provider, contributors, primary_cap.kind, flags,
                      self._confidence(primary_cap, data, flags), provenance, warnings, attempts, dict(primary.meta))
         self._trace(ans)
@@ -332,6 +348,39 @@ class DataHub:
                 extra.append((cap, payload, filled, added))
             gaps = find_gaps(rows, var.fuse_fields, q.start, q.end)
         return rows, extra
+
+    def _fuse_layers(self, q: Query, var, primary_cap: Capability, data: dict, caps: list[Capability],
+                     attempts: list[Attempt]) -> tuple[dict, list, dict]:
+        """Layered values (context): each missing layer may come from the next source, then from sample data."""
+        data = dict(data)
+        layer_src = {k: primary_cap.provider for k in var.fuse_fields if data.get(k) is not None}
+        missing = [k for k in var.fuse_fields if data.get(k) is None]
+        tried = {a.provider for a in attempts}
+        extra = []
+        sample_ok = self.mode == "sample" or var.sample_in_live
+        for cap in caps:
+            if not missing:
+                break
+            if cap is primary_cap or cap.provider in tried:
+                continue
+            if cap.tier == Tier.SAMPLE and (not sample_ok or primary_cap.tier == Tier.SAMPLE):
+                continue
+            reason = self._skip_reason(cap, q) if cap.tier != Tier.SAMPLE else None
+            if reason:
+                attempts.append(self._skip(cap, reason, "fill"))
+                continue
+            payload, att = self._call(cap, q, "fill")
+            attempts.append(att)
+            if payload is None or payload.empty() or not isinstance(payload.data, dict):
+                continue
+            got = [k for k in missing if payload.data.get(k) is not None]
+            for k in got:
+                data[k] = payload.data[k]
+                layer_src[k] = cap.provider if cap.kind != "sample" else "sample"
+            if got:
+                extra.append((cap, payload))
+            missing = [k for k in missing if k not in got]
+        return data, extra, layer_src
 
     def _confidence(self, primary: Capability, data: Any, flags: list[str]) -> float:
         if "sample" in flags:

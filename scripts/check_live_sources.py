@@ -13,7 +13,8 @@ import os
 import traceback
 from datetime import date, timedelta
 
-from data_sources.fi import fmi, gtk, http, luke, mml, ruokavirasto, statfi, syke, traficom
+from data_sources.fi import (context_fi, digitraffic, fmi, fmi_more, gtk, http, luke, mml, mml_more, ruokavirasto,
+                             statfi, syke, traficom)
 
 
 def check(name, fn):
@@ -69,6 +70,17 @@ def main():
             luke.LukeConnector().crop_yields("SSS", ["barley"]))),
         "Statistics Finland input prices": check("Statistics Finland input prices", lambda: national(
             statfi.StatFinConnector().input_price_index(["fertilisers"], 2))),
+        "FMI soil station": check("FMI soil station", lambda: (
+            lambda o: {"station": o["station"], "last hour": o["hours"][-1:]})(fmi_more.soil_observations(a.lat, a.lon))),
+        "FMI radiation": check("FMI radiation", lambda: fmi_more.radiation(a.lat, a.lon, end, end)["days"]),
+        "FMI lightning": check("FMI lightning", lambda: {k: v for k, v in fmi_more.lightning(a.lat, a.lon).items()
+                                                         if k != "strikes"}),
+        "FMI 1991-2020 normals": check("FMI 1991-2020 normals", lambda: fmi_more.monthly_normals(a.lat, a.lon)["months"][:2]),
+        "Field context (Syke/GTK)": check("Field context (Syke/GTK)", lambda: context_fi.field_context(a.lat, a.lon)),
+        "Digitraffic road weather": check("Digitraffic road weather", lambda: {
+            k: v for k, v in digitraffic.latest_near(a.lat, a.lon).items() if k != "sensors"}),
+        "MML elevation": check("MML elevation", lambda: mml_more.elevation(a.lat, a.lon)),
+        "MML property parcel": check("MML property parcel", lambda: mml_more.property_at(a.lat, a.lon)),
     }
     if not results["FMI point forecast"]:
         print("\nForecast query description, to check parameter names:")

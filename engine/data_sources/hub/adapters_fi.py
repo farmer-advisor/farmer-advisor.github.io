@@ -136,6 +136,12 @@ def capabilities(connector: ConnectorGetter | None = None) -> list[Capability]:
             list(items) if items else ["fertilisers"], q.param("periods", 8)))
         return Payload(plain(data), prov)
 
+    # ---------------------------------------------------------------------- map layers (Syke, GTK)
+    def field_context(q: Query) -> Payload:
+        from data_sources.fi import context_fi
+        out = context_fi.field_context(q.lat, q.lon)
+        return Payload(out["data"], out["provenance"], out["warnings"])
+
     fmi_meta = dict(institute="Finnish Meteorological Institute", licence="CC BY 4.0", rate=FMI_RATE,
                     coverage=cov, docs="https://en.ilmatieteenlaitos.fi/open-data")
     syke_meta = dict(institute="Finnish Environment Institute (Syke)", licence="CC BY 4.0", coverage=cov,
@@ -151,6 +157,10 @@ def capabilities(connector: ConnectorGetter | None = None) -> list[Capability]:
         Capability("mml", "place.search", Tier.NATIONAL, "mapped", mml_places, label="MML geocoding",
                    institute="National Land Survey of Finland", licence="CC BY 4.0", quality=0.95,
                    credentials=("MML_API_KEY",), docs=mml.URL),
+        Capability("syke_gtk_layers", "context.areas", Tier.NATIONAL, "mapped", field_context,
+                   label="Syke groundwater areas, Natura 2000, GTK acid sulfate soils and peat areas",
+                   institute="Syke and GTK", licence="CC BY 4.0", quality=0.95, coverage=cov,
+                   docs="https://gtkdata.gtk.fi/arcgis/rest/services"),
         Capability("syke", "hydrology.discharge", Tier.NATIONAL, "observed", syke_series("Virtaama"),
                    label="Syke discharge stations", quality=0.9, **syke_meta),
         Capability("syke", "hydrology.water_level", Tier.NATIONAL, "observed", syke_series("Vedenkorkeus"),

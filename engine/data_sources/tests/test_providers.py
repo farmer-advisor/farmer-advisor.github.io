@@ -73,4 +73,4 @@ def test_mml_parses_both_coordinate_systems(monkeypatch):
 
 def test_gtk_soil_name_to_class(monkeypatch):
     monkeypatch.setattr(http, "get", fake_get({"*": (FIX / "gtk_soil.xml").read_text()}))
-    assert gtk.soil_at(62.79, 22.84) == {"gtkName": "Hiesusavi", "soilClass": "clay_silt"}
+    assert gtk.soil_at(62.79, 22.84) == {"gtkName": "Hiesusavi", "soilClass": "clay_silt", "layer": gtk.LAYERS[0]}

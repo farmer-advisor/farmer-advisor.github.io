@@ -78,6 +78,48 @@ function evaluatePixel(s) {
 )
 
 
+# CLMS Soil Water Index 12.5 km 10-daily v4 (Sentinel Hub BYOC on CDSE). Bands UINT8, value / 2 = %.
+SWI_12KM_BYOC = "d0413fe0-46dc-4c2c-96a2-437e726d89a3"
+EVAL_SWI = """//VERSION=3
+function setup() {
+  return {input: [{bands: ["SWI005", "SWI020", "SWI060", "dataMask"]}],
+          output: [{id: "SWI005", bands: 1, sampleType: "FLOAT32"}, {id: "SWI020", bands: 1, sampleType: "FLOAT32"},
+                   {id: "SWI060", bands: 1, sampleType: "FLOAT32"}, {id: "dataMask", bands: 1}]};
+}
+function evaluatePixel(s) {
+  var ok = (s.SWI020 <= 200) ? 1 : 0;   // 201-255 are flags
+  return {SWI005: [s.SWI005 / 2], SWI020: [s.SWI020 / 2], SWI060: [s.SWI060 / 2], dataMask: [s.dataMask * ok]};
+}"""
+
+# Snow share of the field from Sentinel-2 scene classification (SCL 11 = snow or ice).
+EVAL_S2_SNOW = """//VERSION=3
+function setup() {
+  return {input: [{bands: ["SCL", "dataMask"]}],
+          output: [{id: "snow", bands: 1, sampleType: "FLOAT32"}, {id: "dataMask", bands: 1}]};
+}
+function evaluatePixel(s) {
+  var seen = (s.SCL == 4 || s.SCL == 5 || s.SCL == 11) ? 1 : 0;   // clear land or snow
+  return {snow: [s.SCL == 11 ? 1 : 0], dataMask: [s.dataMask * seen]};
+}"""
+
+# Sentinel-3 OLCI terrestrial chlorophyll index (OTCI) at 300 m: canopy chlorophyll, regional view.
+EVAL_S3_OTCI = """//VERSION=3
+function setup() {
+  return {input: [{bands: ["B10", "B11", "B12", "dataMask"]}],
+          output: [{id: "otci", bands: 1, sampleType: "FLOAT32"}, {id: "dataMask", bands: 1}]};
+}
+function evaluatePixel(s) {
+  var d = s.B11 - s.B10;
+  return {otci: [d == 0 ? 0 : (s.B12 - s.B11) / d], dataMask: [s.dataMask * (d == 0 ? 0 : 1)]};
+}"""
+
+EVAL_DEM = """//VERSION=3
+function setup() {
+  return {input: [{bands: ["DEM", "dataMask"]}],
+          output: [{id: "dem", bands: 1, sampleType: "FLOAT32"}, {id: "dataMask", bands: 1}]};
+}
+function evaluatePixel(s) { return {dem: [s.DEM], dataMask: [s.dataMask]}; }"""
+
 class CdseClient:
     def __init__(self, client_id: str | None = None, client_secret: str | None = None,
                  http: HttpClient | None = None):
@@ -211,6 +253,54 @@ class CdseClient:
             return SourceResult(error=e.to_error())
 
 
+    # ---- more collections -------------------------------------------------------------
+    def _series(self, field, start, end, data, evalscript, outputs, dataset, notes, interval="P1D",
+                res_m=10, min_valid=0.0, attribution=None) -> SourceResult:
+        try:
+            geometry = to_geometry(field)
+            obs = parse_statistics(self._statistics(geometry, start, end, data, evalscript, interval, res_m), outputs)
+            kept = [o for o in obs if o.mean is not None and o.valid_fraction >= min_valid]
+            return SourceResult(data=[o.model_dump(mode="json") for o in kept],
+                                warnings=_warnings_for(geometry, len(obs), len(kept)),
+                                provenance=[_prov(dataset, STATS_URL, notes, attribution)])
+        except ProviderError as e:
+            return SourceResult(error=e.to_error())
+
+    def soil_water_index(self, field, start: date, end: date) -> SourceResult:
+        """CLMS Soil Water Index (%) for 5, 20 and 60 day memory (T-values), 12.5 km, 10-daily."""
+        return self._series(_widen(field, 0.08), start, end, [{"type": f"byoc-{SWI_12KM_BYOC}"}], EVAL_SWI,
+                            ["SWI005", "SWI020", "SWI060"], "CLMS Soil Water Index 12.5 km 10-daily v4",
+                            ["value/2 -> %", "SWI020 is closest to the root zone of spring cereals"],
+                            interval="P10D", res_m=12_500,
+                            attribution="European Union's Copernicus Land Monitoring Service information")
+
+    def snow_fraction(self, field, start: date, end: date) -> SourceResult:
+        """Share of the field's clear pixels classified as snow (0-1) on each Sentinel-2 day."""
+        return self._series(field, start, end, [{"type": "sentinel-2-l2a",
+                                                 "dataFilter": {"maxCloudCoverage": 90}}],
+                            EVAL_S2_SNOW, ["snow"], "Sentinel-2 L2A snow share (SCL class 11)",
+                            ["mean of snow flag over clear land and snow pixels"], min_valid=0.3)
+
+    def olci_chlorophyll(self, field, start: date, end: date) -> SourceResult:
+        """Sentinel-3 OLCI OTCI at 300 m, daily. Coarse: use for regional greenness, not one parcel."""
+        return self._series(_widen(field, 0.006), start, end, [{"type": "sentinel-3-olci"}], EVAL_S3_OTCI, ["otci"],
+                            "Sentinel-3 OLCI terrestrial chlorophyll index", ["OTCI = (B12-B11)/(B11-B10)"],
+                            res_m=300)
+
+    def elevation(self, field) -> SourceResult:
+        """Mean ground elevation (m) of the field from the Copernicus DEM GLO-30."""
+        res = self._series(field, date(2020, 1, 1), date(2020, 1, 1),
+                           [{"type": "dem", "dataFilter": {"demInstance": "COPERNICUS_30"}}], EVAL_DEM, ["dem"],
+                           "Copernicus DEM GLO-30", ["static; interval is nominal"], res_m=30,
+                           attribution="Copernicus DEM (c) DLR e.V. 2010-2014 and (c) Airbus 2014-2018, provided under COPERNICUS by the EU and ESA")
+        if res.ok:
+            res.data = {"elevationM": round(res.data[0]["mean"], 1)} if res.data else None
+            if res.data is None:
+                res.error = {"source": SOURCE, "message": "cdse: no DEM value for this field", "status": None,
+                             "retryable": False}
+        return res
+
+
 # ---- helpers ------------------------------------------------------------------------------
 def to_geometry(field: dict | BBox | Point) -> dict:
     """Accept a GeoJSON Polygon dict, a BBox or a Point (60 m box around it)."""
@@ -222,6 +312,15 @@ def to_geometry(field: dict | BBox | Point) -> dict:
     if isinstance(field, dict) and field.get("type") in ("Polygon", "MultiPolygon"):
         return field
     raise ProviderError(SOURCE, f"cdse: field must be a GeoJSON Polygon, BBox or Point, got {type(field).__name__}")
+
+
+def _widen(field: dict | BBox | Point, half_deg: float) -> BBox:
+    """A box around the field's centre, big enough to hold whole pixels of a coarse product."""
+    g = to_geometry(field)
+    lat = _geometry_lat(g)
+    ring = g["coordinates"][0] if g["type"] == "Polygon" else g["coordinates"][0][0]
+    lon = sum(c[0] for c in ring) / len(ring)
+    return BBox.around(Point(lat=lat, lon=lon), half_deg)
 
 
 def _geometry_lat(geometry: dict) -> float:

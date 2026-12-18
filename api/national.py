@@ -134,3 +134,76 @@ def input_prices(item: Optional[list[str]] = Query(None), periods: int = Query(8
     if (early := gate()) is not None:
         return early
     return from_hub(datasource.current().answer("stats.input_prices", items=item or ["fertilisers"], periods=periods))
+
+
+# ---------------------------------------------------------------------------------------- second round
+def _plain_call(provider: str, fn: Callable[[], dict]) -> dict:
+    """Wrap a module-level connector that returns {"provenance": [...], ...} and raises ProviderError."""
+    from data_sources.fi.http import ProviderError
+    now = datetime.now(timezone.utc).isoformat()
+    try:
+        out = dict(fn())
+    except ProviderError as exc:
+        log.warning("%s failed: %s", provider, exc)
+        err = {"provider": provider, "message": str(exc), "url": getattr(exc, "url", None)}
+        if logging.getLogger().isEnabledFor(logging.DEBUG):
+            import traceback
+            err["cause"] = traceback.format_exc()
+        return {"status": "error", "data": None, "errors": [err], "warnings": [], "provenance": [], "generatedAt": now}
+    prov = out.pop("provenance", [])
+    return {"status": "ok", "data": _plain(out), "errors": [], "warnings": [], "provenance": prov, "generatedAt": now}
+
+
+@router.get("/api/explorer/road-weather")
+def road_weather(lat: float = Lat, lon: float = Lon):
+    """Current readings of the nearest Digitraffic road weather station."""
+    if (early := gate(lat, lon)) is not None:
+        return early
+    from data_sources.fi import digitraffic
+    return _plain_call("Digitraffic", lambda: digitraffic.latest_near(lat, lon))
+
+
+@router.get("/api/explorer/terrain")
+def terrain(lat: float = Lat, lon: float = Lon, halfM: float = Query(50, ge=10, le=500)):
+    """Elevation and slope around the point from the MML elevation model (needs MML_API_KEY)."""
+    if (early := gate(lat, lon)) is not None:
+        return early
+    from data_sources.fi import mml_more
+    return _plain_call("MML", lambda: mml_more.elevation(lat, lon, halfM))
+
+
+@router.get("/api/explorer/property")
+def property_parcel(lat: float = Lat, lon: float = Lon):
+    """MML property parcel (palsta) and property id at the point (needs MML_API_KEY)."""
+    if (early := gate(lat, lon)) is not None:
+        return early
+    from data_sources.fi import mml_more
+    return _plain_call("MML", lambda: mml_more.property_at(lat, lon))
+
+
+@router.get("/api/explorer/lightning")
+def lightning(lat: float = Lat, lon: float = Lon, hours: int = Query(24, ge=1, le=168),
+              radiusKm: float = Query(30, ge=1, le=200)):
+    """FMI lightning strikes near the point."""
+    if (early := gate(lat, lon)) is not None:
+        return early
+    from data_sources.fi import fmi_more
+    return _plain_call("FMI", lambda: fmi_more.lightning(lat, lon, hours, radiusKm))
+
+
+@router.get("/api/explorer/soil-station")
+def soil_station(lat: float = Lat, lon: float = Lon, hours: int = Query(48, ge=1, le=168)):
+    """Hourly soil temperature and moisture at the nearest FMI soil station."""
+    if (early := gate(lat, lon)) is not None:
+        return early
+    from data_sources.fi import fmi_more
+    return _plain_call("FMI", lambda: fmi_more.soil_observations(lat, lon, hours))
+
+
+@router.get("/api/explorer/normals")
+def normals(lat: float = Lat, lon: float = Lon):
+    """FMI 1991-2020 monthly normals at the nearest climate station."""
+    if (early := gate(lat, lon)) is not None:
+        return early
+    from data_sources.fi import fmi_more
+    return _plain_call("FMI", lambda: fmi_more.monthly_normals(lat, lon))

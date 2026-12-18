@@ -56,3 +56,35 @@ def test_drone_zones_live(live):
 def test_bad_region_is_a_clear_error(live):
     r = client.get("/api/explorer/regional-yields", params={"region": "Atlantis"}).json()
     assert r["status"] == "error" and "unknown region" in r["errors"][0]["message"]
+
+
+def test_new_routes_stay_offline_in_sample_mode():
+    for path in ("road-weather", "terrain", "property", "lightning", "soil-station", "normals"):
+        assert client.get(f"/api/explorer/{path}", params={"lat": 64.81, "lon": 25.41}).json()["status"] == "sample_mode"
+
+
+def test_live_context_uses_map_layers(live, monkeypatch):
+    from data_sources.fi import http
+    gw = {"features": [{"attributes": {"PvAlueNimi": "Kankaanpää", "PvAlueLuok": "1"}}]}
+
+    def fake_get(provider, url, params=None, **kw):
+        if "Pohjavesialueet" in url:
+            return gw
+        if "TUKES" in url:
+            return {"features": []}
+        raise http.ProviderError(provider, "offline", url)
+    monkeypatch.setattr(http, "get", fake_get)
+    r = client.get("/api/explorer/context", params={"lat": 64.81, "lon": 25.41}).json()
+    assert r["data"]["groundwaterArea"]["name"] == "Kankaanpää"
+    assert any("groundwater area Kankaanpää" in s["text"] for s in r["data"]["statements"])
+    assert {w["code"] for w in r["warnings"]} >= {"acidSulfateSoil_unavailable", "partly_sample"}
+
+
+def test_road_weather_error_is_reported(live, monkeypatch):
+    from data_sources.fi import http
+
+    def down(provider, url, params=None, **kw):
+        raise http.ProviderError(provider, "HTTP 503", url)
+    monkeypatch.setattr(http, "get", down)
+    r = client.get("/api/explorer/road-weather", params={"lat": 64.81, "lon": 25.41}).json()
+    assert r["status"] == "error" and "503" in r["errors"][0]["message"]

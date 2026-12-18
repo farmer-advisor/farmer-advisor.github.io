@@ -45,6 +45,7 @@ def live_with_failing_fmi():
     def boom(q):
         raise ProviderError("FMI", "HTTP 503")
     src.hub.register(Capability("fmi", "weather.daily", Tier.NATIONAL, "observed", boom))
+    src.hub.register(Capability("syke_gtk_layers", "context.areas", Tier.NATIONAL, "mapped", boom))
     src.hub.register(Capability("syke_gw", "groundwater.level", Tier.NATIONAL, "observed",
                                 lambda q: Payload({"wells": []}, [{"source": "Syke", "dataset": "tubes"}])))
     datasource.use(src)

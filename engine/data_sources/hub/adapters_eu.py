@@ -141,6 +141,28 @@ def capabilities(eu_data: EuData | None = None, *, cdse: Any = None, eurostat: A
         return Payload(res.data, _provs(res), _warns(res) + [{
             "code": "eu_statistics", "message": f"Eurostat NUTS 2 statistics ({', '.join(FINLAND_NUTS2)})."}])
 
+    def eea_natura(q: Query) -> Payload:
+        from data_sources.eu.eea import EeaClient
+        if state.get("eea") is None:
+            state["eea"] = EeaClient()
+        res = state["eea"].natura2000(q.lat, q.lon)
+        if not res.ok:
+            raise _err(res)
+        sites = res.data["sites"]
+        return Payload({"natura2000": {"inside": bool(sites), "name": sites[0]["name"] if sites else None,
+                                       "code": sites[0]["code"] if sites else None}}, _provs(res), _warns(res))
+
+    def edo_drought(q: Query) -> Payload:
+        from data_sources.eu.edo import EdoClient
+        if state.get("edo") is None:
+            state["edo"] = EdoClient()
+        res = state["edo"].drought(q.lat, q.lon)
+        if not res.ok:
+            raise _err(res)
+        if res.data.get("soilMoistureAnomaly") is None and res.data.get("cdi") is None:
+            return Payload(None, _provs(res), _warns(res))
+        return Payload(res.data, _provs(res), _warns(res))
+
     cop = dict(institute="Copernicus / ECMWF", licence="CC-BY 4.0", coverage=in_finland)
     return [
         Capability("era5land", "weather.daily", Tier.EUROPEAN, "reanalysis", era5_daily, label="ERA5-Land reanalysis",
@@ -163,6 +185,13 @@ def capabilities(eu_data: EuData | None = None, *, cdse: Any = None, eurostat: A
         Capability("era5land", "climate.monthly", Tier.EUROPEAN, "reanalysis", era5_climate,
                    label="ERA5-Land monthly precipitation and 1991-2020 normal", quality=0.8, slow=True,
                    ready=era5_ready, docs="https://cds.climate.copernicus.eu/", **cop),
+        Capability("eea", "context.areas", Tier.EUROPEAN, "mapped", eea_natura, label="EEA Natura 2000 sites",
+                   institute="European Environment Agency", licence="CC BY 4.0", quality=0.8, coverage=in_finland,
+                   docs="https://www.eea.europa.eu/en/datahub"),
+        Capability("edo", "drought.index", Tier.EUROPEAN, "modelled", edo_drought,
+                   label="European Drought Observatory soil moisture anomaly and CDI",
+                   institute="European Commission JRC (Copernicus EMS)", licence="CC BY 4.0", quality=0.8,
+                   coverage=in_finland, docs="https://edo.jrc.ec.europa.eu/"),
         Capability("cdse", "vegetation.index", Tier.EUROPEAN, "observed", cdse_index,
                    label="Sentinel-2 NDVI/NDMI (Copernicus Data Space)", institute="European Commission / ESA",
                    licence="Copernicus data policy (free, full and open)", quality=0.85, coverage=in_finland,
