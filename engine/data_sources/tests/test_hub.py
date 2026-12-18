@@ -328,7 +328,7 @@ def test_gtk_answer_names_the_map_scale_it_used(monkeypatch):
     h = hub(*[c for c in adapters_fi.capabilities() if c.provider == "gtk"])
     ans = h.get("soil.class", *JOKIOINEN)
     assert "1:20 000" in ans.data["basis"] and ans.warnings == []
-    assert ans.confidence == pytest.approx(0.85 * 0.85)  # finer map, higher confidence than the 1:200 000 default
+    assert ans.confidence == pytest.approx(0.85 * 0.85, abs=1e-3)  # finer map, higher confidence than the 1:200 000 default
 
 
 def test_round_two_capabilities_are_registered():

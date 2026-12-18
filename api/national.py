@@ -159,8 +159,7 @@ def road_weather(lat: float = Lat, lon: float = Lon):
     """Current readings of the nearest Digitraffic road weather station."""
     if (early := gate(lat, lon)) is not None:
         return early
-    from data_sources.fi import digitraffic
-    return _plain_call("Digitraffic", lambda: digitraffic.latest_near(lat, lon))
+    return from_hub(datasource.current().answer("weather.road_station", lat, lon))
 
 
 @router.get("/api/explorer/terrain")
@@ -168,8 +167,7 @@ def terrain(lat: float = Lat, lon: float = Lon, halfM: float = Query(50, ge=10, 
     """Elevation and slope around the point from the MML elevation model (needs MML_API_KEY)."""
     if (early := gate(lat, lon)) is not None:
         return early
-    from data_sources.fi import mml_more
-    return _plain_call("MML", lambda: mml_more.elevation(lat, lon, halfM))
+    return from_hub(datasource.current().answer("terrain.elevation", lat, lon, halfM=halfM))
 
 
 @router.get("/api/explorer/property")
@@ -177,8 +175,7 @@ def property_parcel(lat: float = Lat, lon: float = Lon):
     """MML property parcel (palsta) and property id at the point (needs MML_API_KEY)."""
     if (early := gate(lat, lon)) is not None:
         return early
-    from data_sources.fi import mml_more
-    return _plain_call("MML", lambda: mml_more.property_at(lat, lon))
+    return from_hub(datasource.current().answer("land.property", lat, lon))
 
 
 @router.get("/api/explorer/lightning")
@@ -187,8 +184,7 @@ def lightning(lat: float = Lat, lon: float = Lon, hours: int = Query(24, ge=1, l
     """FMI lightning strikes near the point."""
     if (early := gate(lat, lon)) is not None:
         return early
-    from data_sources.fi import fmi_more
-    return _plain_call("FMI", lambda: fmi_more.lightning(lat, lon, hours, radiusKm))
+    return from_hub(datasource.current().answer("weather.lightning", lat, lon, hours=hours, radiusKm=radiusKm))
 
 
 @router.get("/api/explorer/soil-station")
@@ -196,8 +192,7 @@ def soil_station(lat: float = Lat, lon: float = Lon, hours: int = Query(48, ge=1
     """Hourly soil temperature and moisture at the nearest FMI soil station."""
     if (early := gate(lat, lon)) is not None:
         return early
-    from data_sources.fi import fmi_more
-    return _plain_call("FMI", lambda: fmi_more.soil_observations(lat, lon, hours))
+    return from_hub(datasource.current().answer("soil.station", lat, lon, hours=hours))
 
 
 @router.get("/api/explorer/normals")
