@@ -170,6 +170,9 @@ class LiveEuSource(LiveSource):
     def climate(self, lat: float, lon: float, today: date) -> dict:
         return self.eu_data.climate(lat, lon, today)
 
+    def context(self, lat: float, lon: float, today: date) -> dict:
+        return self.eu_data.context(lat, lon, today)
+
 
 def from_env() -> SampleSource:
     mode = os.getenv("FIELD_DATA", "sample")

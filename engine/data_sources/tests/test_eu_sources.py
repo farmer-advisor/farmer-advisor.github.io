@@ -411,3 +411,192 @@ def test_live_eu_source_fills_station_gaps(monkeypatch):
 def test_met_to_row_keeps_missing_values_missing():
     row = met_to_row(DailyMet(date=date(2026, 6, 1), tmax_c=None, tmin_c=None, rain_mm=None), 60.45)
     assert row["rain"] is None and row["et0"] is None and row["tmean"] is None
+
+
+# ==== round 2: Open-Meteo, EDO, EEA, CAMS, C3S seasonal, GloFAS, more CDSE, Eurostat presets ====
+from data_sources.eu.cds_family import (CamsRadiation, GlofasDischarge, SeasonalOutlook, StoreClient,
+                                        parse_cams_radiation_csv)
+from data_sources.eu.edo import EdoClient, anomaly_level, feature_info_params, parse_feature_info
+from data_sources.eu.eea import EeaClient
+from data_sources.eu.eurostat import PRESETS, preset
+from data_sources.eu.openmeteo import OpenMeteoClient, parse_daily
+
+OM_DAILY = {"latitude": 60.45, "longitude": 22.27, "elevation": 12.0, "timezone": "Europe/Helsinki",
+            "daily_units": {"time": "iso8601", "temperature_2m_max": "°C", "precipitation_sum": "mm",
+                            "shortwave_radiation_sum": "MJ/m²", "wind_speed_10m_mean": "m/s",
+                            "et0_fao_evapotranspiration": "mm", "precipitation_probability_max": "%"},
+            "daily": {"time": ["2026-06-01", "2026-06-02"], "temperature_2m_max": [19.2, 16.0],
+                      "temperature_2m_min": [7.1, 9.4], "temperature_2m_mean": [13.0, 12.5],
+                      "precipitation_sum": [0.0, 5.3], "shortwave_radiation_sum": [24.1, 12.0],
+                      "wind_speed_10m_mean": [3.2, 4.5], "et0_fao_evapotranspiration": [3.9, 2.1],
+                      "precipitation_probability_max": [5, 80]}}
+
+
+def test_openmeteo_parse_checks_units_and_reads_pop():
+    days, pop = parse_daily(OM_DAILY)
+    assert days[1].rain_mm == 5.3 and days[0].et0_mm == 3.9 and pop[date(2026, 6, 2)] == 80
+    bad = json.loads(json.dumps(OM_DAILY))
+    bad["daily_units"]["wind_speed_10m_mean"] = "km/h"
+    with pytest.raises(ProviderError, match="km/h"):
+        parse_daily(bad)
+    with pytest.raises(ProviderError, match="no daily"):
+        parse_daily({"latitude": 1})
+
+
+def test_openmeteo_forecast_history_and_elevation_requests():
+    http, t = client("openmeteo", {"api.open-meteo.com/v1/forecast": ok(OM_DAILY),
+                                   "archive-api": ok(OM_DAILY), "elevation": ok({"elevation": [37.0]})})
+    om = OpenMeteoClient(http=http, api_key="")
+    f = om.forecast(60.45, 22.27, days=2)
+    assert f.ok and f.data[1]["pop_pct"] == 80 and "models=ecmwf_ifs025" in t.calls[0]["url"]
+    assert "wind_speed_unit=ms" in t.calls[0]["url"] and "Open-Meteo" in f.provenance[0].attribution
+    h = om.history(60.45, 22.27, date(2026, 6, 1), date(2026, 6, 2))
+    assert h.ok and "models=era5_land" in t.calls[1]["url"]
+    assert om.elevation(60.45, 22.27).data == {"elevationM": 37.0}
+
+
+def test_openmeteo_api_key_switches_to_customer_host():
+    http, t = client("openmeteo", {"customer-api.open-meteo.com": ok(OM_DAILY)})
+    OpenMeteoClient(http=http, api_key="K").forecast(60.45, 22.27)
+    assert t.calls[0]["url"].startswith("https://customer-api.open-meteo.com") and "apikey=K" in t.calls[0]["url"]
+
+
+def test_edo_feature_info_params_and_parsing():
+    p = feature_info_params("smian", 60.45, 22.27, date(2026, 7, 11))
+    assert p["QUERY_LAYERS"] == "smian" and p["TIME"] == "2026-07-11" and p["X"] == "1"
+    assert parse_feature_info('{"type":"FeatureCollection","features":[{"properties":{"value":"-1.7"}}]}') == -1.7
+    assert parse_feature_info("<html><body>Layer smian<br/>value = -0.42</body></html>") == -0.42
+    assert parse_feature_info("no data") is None and parse_feature_info("") is None
+    assert anomaly_level(-2.3) == "extreme" and anomaly_level(-1.2) == "watch" and anomaly_level(0.4) == "normal"
+
+
+def test_edo_drought_reads_both_layers_and_survives_cdi_failure():
+    sma = ok('{"features":[{"properties":{"value":-1.6}}]}')
+    http, t = client("edo", {"LAYERS=smian": sma, "LAYERS=cdiad": ok("err", 500)}, retries=0)
+    res = EdoClient(http=http).drought(60.45, 22.27, date(2026, 7, 11))
+    assert res.ok and res.data["soilMoistureAnomaly"] == -1.6 and res.data["level"] == "severe"
+    assert res.data["cdi"] is None and any("CDI unavailable" in w for w in res.warnings)
+
+
+def test_edo_falls_back_to_text_format_after_service_exception():
+    http, t = client("edo", {"INFO_FORMAT=application%2Fjson": ok("<ServiceException>bad format</ServiceException>"),
+                             "INFO_FORMAT=text%2Fplain": ok("value = 2")})
+    assert EdoClient(http=http).value("combined_drought_indicator", 60.45, 22.27) == 2.0
+
+
+def test_eea_natura_inside_and_errors():
+    payload = {"features": [{"attributes": {"SITECODE": "FI0200090", "SITENAME": "Saaristomeri", "SITETYPE": "C",
+                                            "MS": "FI"}}]}
+    http, t = client("eea", {"MapServer/2/query": ok(payload)})
+    res = EeaClient(http=http).natura2000(60.2, 21.9)
+    assert res.ok and res.data["inside"] and res.data["sites"][0]["typeLabel"] == "Both directives"
+    assert "geometry=21.9%2C60.2" in t.calls[0]["url"]
+    near = EeaClient(http=http).natura2000(60.2, 21.9, buffer_m=500)
+    assert near.data["nearby"] and "distance=500" in t.calls[1]["url"]
+    http, _ = client("eea", {"query": ok({"error": {"code": 400, "message": "Invalid query"}})})
+    assert not EeaClient(http=http).natura2000(60.2, 21.9).ok
+
+
+CAMS_CSV = """# Coding: utf-8
+# Title: CAMS Radiation Service v4.6 all-sky irradiation
+# Latitude (positive North, ISO 19115): 60.4500
+# Observation period;TOA;Clear sky GHI;Clear sky BHI;Clear sky DHI;Clear sky BNI;GHI;BHI;DHI;BNI;Reliability
+2026-06-01T00:00:00.0/2026-06-02T00:00:00.0;11800.1;8200.5;6000.0;2200.5;9000.0;6650.0;4000.0;2650.0;6100.0;1.0000
+2026-06-02T00:00:00.0/2026-06-03T00:00:00.0;11810.0;8210.0;6010.0;2200.0;9010.0;3300.0;900.0;2400.0;1300.0;0.9583
+"""
+
+
+class FakeStore:
+    def __init__(self, blob: bytes, url="https://example/api"):
+        self.blob, self.url, self.calls = blob, url, []
+
+    def retrieve(self, dataset, request, suffix):
+        self.calls.append((dataset, request, suffix))
+        return self.blob
+
+
+def test_cams_radiation_csv_and_coverage():
+    rows = parse_cams_radiation_csv(CAMS_CSV)
+    assert rows[0]["ghi_mj_m2"] == pytest.approx(23.94) and rows[1]["reliability"] == pytest.approx(0.9583)
+    store = FakeStore(CAMS_CSV.encode())
+    res = CamsRadiation(store=store).daily(60.45, 22.27, date(2026, 6, 1), date(2026, 6, 2))
+    assert res.ok and store.calls[0][1]["time_step"] == "1day" and store.calls[0][1]["format"] == "csv"
+    north = CamsRadiation(store=store).daily(68.0, 25.0, date(2026, 6, 1), date(2026, 6, 2))
+    assert not north.ok and "coverage" in north.error["message"]
+    with pytest.raises(ProviderError, match="header"):
+        parse_cams_radiation_csv("2026-06-01;1;2")
+
+
+def test_seasonal_outlook_converts_rate_to_monthly_mm():
+    store = FakeStore(b"nc")
+    reader = lambda blob, lat, lon: {"t2a": [0.8, 1.2, None, 0, 0, 0], "tpara": [1e-8] * 6}
+    res = SeasonalOutlook(store=store, reader=reader).outlook(60.45, 22.27, date(2026, 11, 1))
+    m = res.data["months"]
+    assert res.ok and (m[0]["year"], m[0]["month"]) == (2026, 11) and (m[2]["year"], m[2]["month"]) == (2027, 1)
+    assert m[0]["precipAnomalyMm"] == pytest.approx(1e-8 * 30 * 86400 * 1000, abs=0.1) and m[2]["tempAnomalyC"] is None
+    req = store.calls[0][1]
+    assert req["product_type"] == ["ensemble_mean"] and req["leadtime_month"][-1] == "6"
+
+
+def test_glofas_request_and_values():
+    store = FakeStore(b"nc")
+    res = GlofasDischarge(store=store, reader=lambda b, la, lo: [12.0, 14.55]).forecast(61.5, 23.8, date(2026, 5, 1), 2)
+    assert res.ok and res.data["dischargeM3s"] == [12.0, 14.55]
+    assert store.calls[0][1]["leadtime_hour"] == ["24", "48"]
+
+
+def test_store_client_without_key_explains(monkeypatch):
+    monkeypatch.delenv("ADSAPI_KEY", raising=False)
+    res = CamsRadiation(store=StoreClient("ads")).daily(60.45, 22.27, date(2026, 6, 1), date(2026, 6, 2))
+    assert not res.ok and "ADSAPI_KEY" in res.error["message"]
+
+
+def _stats(outputs: dict[str, float], start="2026-04-10"):
+    return {"status": "OK", "data": [{"interval": {"from": f"{start}T00:00:00Z", "to": f"{start}T23:59:59Z"},
+                                      "outputs": {k: {"bands": {"B0": {"stats": {"mean": v, "min": v, "max": v,
+                                                  "stDev": 0, "sampleCount": 100, "noDataCount": 10}}}}
+                                                  for k, v in outputs.items()}}]}
+
+
+def test_cdse_snow_swi_otci_and_dem():
+    http, t = client("cdse", {"openid-connect/token": ok({"access_token": "T", "expires_in": 600}),
+                              "statistics": [ok(_stats({"snow": 0.75})), ok(_stats({"SWI005": 40, "SWI020": 55.5, "SWI060": 61})),
+                                             ok(_stats({"otci": 2.1})), ok(_stats({"dem": 41.27}))]})
+    c = CdseClient("id", "s", http=http)
+    assert c.snow_fraction(TURKU, date(2026, 4, 1), date(2026, 4, 30)).data[0]["mean"] == 0.75
+    swi = c.soil_water_index(TURKU, date(2026, 5, 1), date(2026, 5, 31))
+    assert swi.ok and {d["index"] for d in swi.data} == {"SWI005", "SWI020", "SWI060"}
+    body = json.loads([x for x in t.calls if "statistics" in x["url"]][1]["body"])
+    assert body["input"]["data"][0]["type"].startswith("byoc-d0413fe0") and body["aggregation"]["aggregationInterval"]["of"] == "P10D"
+    ring = body["input"]["bounds"]["geometry"]["coordinates"][0]
+    assert ring[1][0] - ring[0][0] == pytest.approx(0.16)  # widened for 12.5 km pixels
+    assert c.olci_chlorophyll(TURKU, date(2026, 6, 1), date(2026, 6, 2)).data[0]["index"] == "OTCI"
+    assert c.elevation(TURKU).data == {"elevationM": 41.3}
+
+
+def test_eurostat_presets():
+    assert {"crop_production_regions", "organic_area", "fertiliser_use"} <= set(PRESETS)
+    assert not preset("nope").ok
+    http, t = client("eurostat", {"org_cropar": ok((FIX / "eurostat_apro_cpnh1.json").read_text())})
+    from data_sources.eu.eurostat import EurostatClient as EC
+    assert preset("organic_area", EC(http=http)).ok and "geo=FI" in t.calls[0]["url"]
+
+
+class _Fail:
+    def daily(self, *a, **k):
+        from data_sources.eu.models import SourceResult
+        return SourceResult(error={"source": "x", "message": "down", "status": 503, "retryable": True})
+
+
+def test_eu_data_falls_back_to_open_meteo_for_history_and_forecast():
+    http, _ = client("openmeteo", {"archive-api": ok(OM_DAILY), "v1/forecast": ok(OM_DAILY)})
+    eu = EuData(era5=_Fail(), forecast=_Fail(), openmeteo=OpenMeteoClient(http=http, api_key=""))
+    h = eu.daily(60.45, 22.27, date(2026, 6, 1), date(2026, 6, 2))
+    assert [r["rain"] for r in h["days"]] == [0.0, 5.3] and h["days"][0]["et0"] == 3.9
+    assert any("Open-Meteo" in w["message"] for w in h["warnings"])
+    f = eu.forecast(60.45, 22.27, date(2026, 6, 1), 2)
+    assert [r["pop"] for r in f["days"]] == [5.0, 80.0] and not any(w["code"] == "pop_missing" for w in f["warnings"])
+
+
+def test_catalogue_has_round_two_sources():
+    assert {"openmeteo", "edo", "eea_natura", "cams_radiation", "c3s_seasonal", "glofas", "clms_swi"} <= set(catalogue.SOURCES)

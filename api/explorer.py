@@ -173,8 +173,35 @@ def context(lat: float = Lat, lon: float = Lon):
                 "drought": {"date": today().isoformat(), "soilMoistureAnomaly": -0.4, "level": "watch"},
                 "statements": [statement("ctx-1", "Not inside a classified groundwater area, Natura 2000 site or "
                                          "flood risk area (sample answer).", "mapped", "Sample data")]}
-        if datasource.current().mode == "live":
-            return _live_context(lat, lon, data)
+        src = datasource.current()
+        national = _live_context(lat, lon, data) if src.mode == "live" else None
+        eu = None
+        if getattr(src, "eu", False):
+            try:
+                eu = src.context(lat, lon, today())
+            except Exception as exc:  # keep the other layers if the European ones fail
+                log.warning("EU context failed: %s", exc)
+        if eu and (eu["drought"] or eu["natura2000"]):
+            base = national or {"data": data, "provenance": [], "warnings": []}
+            d = base["data"]
+            if eu["drought"]:
+                d["drought"] = {k: eu["drought"].get(k) for k in ("date", "soilMoistureAnomaly", "level", "cdi", "cdiLabel")}
+                d["statements"] = d.get("statements", []) + [statement(
+                    f"ctx-{len(d.get('statements', [])) + 1}", f"European Drought Observatory level: {d['drought'].get('level')}.",
+                    "mapped", "EDO soil moisture anomaly")]
+            if eu["natura2000"] and not (national and national["data"].get("natura2000")):
+                d["natura2000"] = eu["natura2000"]
+                n = d["natura2000"]
+                d["statements"] = [s_ for s_ in d.get("statements", []) if "Natura" not in s_["text"]] + [statement(
+                    "ctx-n2k", (f"Inside Natura 2000 site {n['name']} ({n['code']})." if n.get("inside")
+                                else "Not inside a Natura 2000 site (EEA)."), "mapped", "EEA Natura 2000")]
+            warn = [w for w in base["warnings"] if w.get("code") != "partly_sample"]
+            missing = ["flood risk"] + ([] if national else ["groundwater area"])
+            return {"data": d, "provenance": base["provenance"] + eu["provenance"],
+                    "warnings": warn + eu["warnings"] + [{"code": "partly_sample", "message":
+                                                          f"{', '.join(missing).capitalize()} still sample answers."}]}
+        if national:
+            return national
         return {"data": data, **sample_only("Sample context (SYKE and EDO layers planned)")}
     return section(lat, lon, build)
 
