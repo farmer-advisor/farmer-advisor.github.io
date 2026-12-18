@@ -2,7 +2,7 @@
 
 An agentic field advisor for Finnish farms: irrigation decisions, frost risk and the growing season, built from a modular study of the Sabal Field Advisor reference site. `spec/finland/` explains the Finnish adaptation; the rest of `spec/` records what the reference site does.
 
-By default the app runs on **synthetic Finnish sample data** and works offline. With `FIELD_DATA=live` it uses FMI weather, MML place search and the GTK soil map. Do not use it for real irrigation decisions until the live sources and the assumptions in `spec/finland/README.md` are checked.
+By default the app runs on **synthetic Finnish sample data** and works offline. With `FIELD_DATA=live` it asks every Finnish and European source it can reach through one unified data layer (national institutes first, European services as fallback and gap fill). Do not use it for real irrigation decisions until the live sources and the assumptions in `spec/finland/README.md` are checked.
 
 ## Folders
 
@@ -63,13 +63,20 @@ Open the address that Vite prints. On Windows, use `;` instead of `:` in `PYTHON
 
 ## Sample and live data
 
-Think of `api/datasource.py` as a wall of sockets. `SampleSource` and `LiveSource` have the same plugs (`daily`, `forecast`, `soil`, `places`), so the engine, API and agent tools never know which one is connected. To add a provider, write an adapter in `engine/data_sources/` and call it from `LiveSource`. See `spec/finland/README.md` for the live setup and `scripts/check_live_sources.py` to test it.
+All data goes through one unified data layer, `engine/data_sources/hub` (design: `spec/data/data-layer.md`). Think of it as a hospital switchboard: each question (rain at this field, last 30 days) goes to the best specialist on duty, a second one fills the gaps, and the answer says who supplied every value.
 
-European sources (Copernicus Sentinel-2/1 and CLMS, ERA5-Land, ECMWF open forecasts, JRC AGRI4CAST, SoilGrids and LUCAS soil, EUMETSAT, Eurostat) live in `engine/data_sources/eu/`. Set `FIELD_DATA=live FIELD_EU=1` to use them as fallbacks and gap fillers behind the Finnish services, and run `PYTHONPATH=engine python -m data_sources.eu check` to see what is configured. Access, licences and formats: `spec/data/sources-eu.md`.
+- `FIELD_DATA=sample` (default): synthetic data only, offline, never calls a provider.
+- `FIELD_DATA=live`: Finnish sources first (FMI, GTK, MML, Syke, Ruokavirasto, Traficom, Luke, Statistics Finland, Digitraffic), European ones behind them (ERA5-Land, ECMWF, Open-Meteo, EDO, EEA, Copernicus Sentinel and CLMS, CAMS, C3S, GloFAS, AGRI4CAST, SoilGrids, LUCAS, Eurostat). Sources without credentials are skipped with a reason. `FIELD_EU=0` leaves the European tier out.
+- `FIELD_CACHE_DIR=/path` keeps the answer cache on disk; `FIELD_FUSE_SLOW=1` lets slow CDS requests fill gaps.
+- Every answer carries `quality` (provider, kind, confidence, flags such as `fallback`, `gap_filled`, `sample`, `stale_cache`), provenance and the attempt trail.
+
+Routes: `/api/data/sources` (chains and readiness), `/api/data/health`, `/api/data/{variable}`. Agent tools: `get_field_data`, `check_data_sources`. Live check on your own machine: `PYTHONPATH=engine:api:. python scripts/check_data_hub.py --full`. Offline catalogue: `PYTHONPATH=engine:api:. python -m data_sources.hub sources`.
+
+To add a provider, write the connector in `engine/data_sources/fi/` or `eu/` and give its module a `hub_capabilities()` function; the hub finds it on start. Access, licences and formats: `spec/data/sources-eu.md` and `spec/finland/national-sources.md`.
 
 ## Not built yet
 
-Accounts and saved fields, agent tools over MCP, a connected AI chat (six tools are built), live groundwater, context and climate data, frost alert subscriptions, forecast checking, the developer page, boundary soil averaging and comparison with common schedules. Each has a file in `spec/features/`. Receipts are lost when the API restarts.
+Accounts and saved fields, agent tools over MCP, a connected AI chat (six tools are built), live groundwater level data, frost alert subscriptions, forecast checking, the developer page, boundary soil averaging and comparison with common schedules. Each has a file in `spec/features/`. Receipts are lost when the API restarts.
 
 ## Check before real use
 

@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 640" font-family="Helvetica, Arial, sans-serif" font-size="13">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4a5568"/></marker></defs>
+<rect width="1100" height="640" fill="#fbfaf7"/>
+<text x="30" y="38" font-size="20" font-weight="700" fill="#1f2d24">Unified data layer (engine/data_sources/hub)</text>
+<text x="30" y="60" fill="#4a5568">One query in, one explained answer out. Every value keeps its source.</text>
+<rect x="30" y="90" width="230" height="120" rx="10" fill="#eef4ee" stroke="#5b7f62" stroke-width="1.5"/>
+<text x="42" y="112" font-weight="700" fill="#1f2d24">Consumers</text>
+<text x="42" y="132" fill="#2d3748" font-size="12">Explorer sections (/api/explorer)</text>
+<text x="42" y="149" fill="#2d3748" font-size="12">National routes</text>
+<text x="42" y="166" fill="#2d3748" font-size="12">/api/data/{variable}</text>
+<text x="42" y="183" fill="#2d3748" font-size="12">Agent tools: get_field_data,</text>
+<text x="42" y="200" fill="#2d3748" font-size="12">check_data_sources, overview</text>
+<rect x="330" y="90" width="420" height="300" rx="10" fill="#fff" stroke="#2f5d3a" stroke-width="1.5"/>
+<text x="342" y="112" font-weight="700" fill="#1f2d24">DataHub.resolve(Query)</text>
+<text x="342" y="132" fill="#2d3748" font-size="12">1  Rank capabilities: tier, then quality</text>
+<text x="342" y="149" fill="#2d3748" font-size="12">    FARM > NATIONAL > EUROPEAN > SAMPLE</text>
+<text x="342" y="166" fill="#2d3748" font-size="12">2  Skip with a reason: tier off, outside coverage,</text>
+<text x="342" y="183" fill="#2d3748" font-size="12">    missing credentials / package / file, circuit open</text>
+<text x="342" y="200" fill="#2d3748" font-size="12">3  Fresh cache, else call under the rate limit</text>
+<text x="342" y="217" fill="#2d3748" font-size="12">4  Fuse: lower ranks fill missing days, fields, layers</text>
+<text x="342" y="234" fill="#2d3748" font-size="12">    (never overwrite; never patch real data with samples)</text>
+<text x="342" y="251" fill="#2d3748" font-size="12">5  All failed: stale cached copy (flag stale_cache)</text>
+<text x="342" y="268" fill="#2d3748" font-size="12">6  Live mode: samples only where allowed, flagged</text>
+<text x="342" y="285" fill="#2d3748" font-size="12"></text>
+<text x="342" y="302" fill="#2d3748" font-size="12">Answer: data + quality (provider, kind, confidence,</text>
+<text x="342" y="319" fill="#2d3748" font-size="12">flags) + provenance + attempt trail + meta</text>
+<line x1="260" y1="150" x2="330" y2="150" stroke="#4a5568" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="301.0" y="144.0" font-size="11" fill="#4a5568">Query</text>
+<line x1="330" y1="190" x2="260" y2="190" stroke="#4a5568" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="301.0" y="184.0" font-size="11" fill="#4a5568">Answer</text>
+<rect x="800" y="90" width="270" height="150" rx="10" fill="#f5f1e8" stroke="#9c7a3c" stroke-width="1.5"/>
+<text x="812" y="112" font-weight="700" fill="#1f2d24">Resilience</text>
+<text x="812" y="132" fill="#2d3748" font-size="12">AnswerCache: LRU + TTL, stale copies,</text>
+<text x="812" y="149" fill="#2d3748" font-size="12">  optional disk (FIELD_CACHE_DIR)</text>
+<text x="812" y="166" fill="#2d3748" font-size="12">RateLimiter: token bucket per provider</text>
+<text x="812" y="183" fill="#2d3748" font-size="12">CircuitBreaker: rest after 3 failures</text>
+<text x="812" y="200" fill="#2d3748" font-size="12">ProviderStats: health per provider</text>
+<line x1="750" y1="165" x2="800" y2="165" stroke="#4a5568" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="800" y="260" width="270" height="130" rx="10" fill="#f5f1e8" stroke="#9c7a3c" stroke-width="1.5"/>
+<text x="812" y="282" font-weight="700" fill="#1f2d24">Registry</text>
+<text x="812" y="302" fill="#2d3748" font-size="12">variables.py: vocabulary (ids, shape,</text>
+<text x="812" y="319" fill="#2d3748" font-size="12">  TTL, fuse fields)</text>
+<text x="812" y="336" fill="#2d3748" font-size="12">discovery.py: hub_capabilities()</text>
+<text x="812" y="353" fill="#2d3748" font-size="12">  in any fi/ or eu/ module</text>
+<text x="812" y="370" fill="#2d3748" font-size="12">adapters_*.py: built-in wrappers</text>
+<line x1="800" y1="320" x2="750" y2="320" stroke="#4a5568" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="30" y="440" width="330" height="170" rx="10" fill="#e8f0f7" stroke="#3d6a8f" stroke-width="1.5"/>
+<text x="42" y="462" font-weight="700" fill="#1f2d24">National tier (Finland)</text>
+<text x="42" y="482" fill="#2d3748" font-size="12">FMI: obs, forecast, normals, radiation,</text>
+<text x="42" y="499" fill="#2d3748" font-size="12">  lightning, soil stations</text>
+<text x="42" y="516" fill="#2d3748" font-size="12">GTK soil map, Syke + GTK map layers</text>
+<text x="42" y="533" fill="#2d3748" font-size="12">Syke hydrology, snow, evaporation</text>
+<text x="42" y="550" fill="#2d3748" font-size="12">Ruokavirasto parcels, MML places/terrain</text>
+<text x="42" y="567" fill="#2d3748" font-size="12">Traficom, Luke, StatFin, Digitraffic</text>
+<rect x="385" y="440" width="330" height="170" rx="10" fill="#eef0fa" stroke="#5560a0" stroke-width="1.5"/>
+<text x="397" y="462" font-weight="700" fill="#1f2d24">European tier</text>
+<text x="397" y="482" fill="#2d3748" font-size="12">ERA5-Land, Open-Meteo, AGRI4CAST</text>
+<text x="397" y="499" fill="#2d3748" font-size="12">ECMWF open data, C3S seasonal</text>
+<text x="397" y="516" fill="#2d3748" font-size="12">EDO drought, EEA Natura 2000</text>
+<text x="397" y="533" fill="#2d3748" font-size="12">Sentinel-1/2, CLMS, HR-VPP (CDSE)</text>
+<text x="397" y="550" fill="#2d3748" font-size="12">CAMS radiation, GloFAS rivers</text>
+<text x="397" y="567" fill="#2d3748" font-size="12">SoilGrids, LUCAS, Eurostat</text>
+<rect x="740" y="440" width="330" height="170" rx="10" fill="#f3f3f3" stroke="#8a8a8a" stroke-width="1.5"/>
+<text x="752" y="462" font-weight="700" fill="#4a4a4a">Sample tier</text>
+<text x="752" y="482" fill="#2d3748" font-size="12">Synthetic Finnish data, offline</text>
+<text x="752" y="499" fill="#2d3748" font-size="12">Sample mode: the only tier used</text>
+<text x="752" y="516" fill="#2d3748" font-size="12">Live mode: stands in only for</text>
+<text x="752" y="533" fill="#2d3748" font-size="12">  climate, groundwater, context,</text>
+<text x="752" y="550" fill="#2d3748" font-size="12">  drought, place search; flagged</text>
+<text x="752" y="567" fill="#2d3748" font-size="12">  'sample', confidence 0</text>
+<line x1="500" y1="390" x2="195" y2="440" stroke="#4a5568" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="353.5" y="409.0" font-size="11" fill="#4a5568">asked first</text>
+<line x1="540" y1="390" x2="550" y2="440" stroke="#4a5568" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="551.0" y="409.0" font-size="11" fill="#4a5568">fallback, gap fill</text>
+<line x1="580" y1="390" x2="905" y2="440" stroke="#4a5568" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="748.5" y="409.0" font-size="11" fill="#4a5568">last resort</text>
+</svg>
