@@ -173,8 +173,33 @@ def context(lat: float = Lat, lon: float = Lon):
                 "drought": {"date": today().isoformat(), "soilMoistureAnomaly": -0.4, "level": "watch"},
                 "statements": [statement("ctx-1", "Not inside a classified groundwater area, Natura 2000 site or "
                                          "flood risk area (sample answer).", "mapped", "Sample data")]}
+        if datasource.current().mode == "live":
+            return _live_context(lat, lon, data)
         return {"data": data, **sample_only("Sample context (SYKE and EDO layers planned)")}
     return section(lat, lon, build)
+
+
+def _live_context(lat: float, lon: float, sample: dict) -> dict:
+    """Groundwater area, Natura 2000, acid sulfate soil and peat from Syke/GTK layers; flood and drought stay
+    sample until their connectors exist, and say so."""
+    from data_sources.fi import context_fi
+    live = context_fi.field_context(lat, lon)
+    data = {**sample, **{k: v for k, v in live["data"].items() if v is not None}}
+    said = []
+    gw, nat = live["data"].get("groundwaterArea"), live["data"].get("natura2000")
+    if gw is not None:
+        said.append(f"Inside groundwater area {gw['name']} (class {gw['class']})." if gw["inside"]
+                    else "Not inside a classified groundwater area.")
+    if nat is not None:
+        said.append(f"Inside Natura 2000 site {nat['name']}." if nat["inside"] else "Not inside a Natura 2000 site.")
+    acid = live["data"].get("acidSulfateSoil")
+    if acid and acid.get("mapped"):
+        said.append(f"Acid sulfate soil is mapped here (likelihood: {acid.get('probability') or 'see map'}); "
+                    "avoid deep ditching without advice.")
+    data["statements"] = [statement(f"ctx-{i + 1}", t, "mapped", "Syke and GTK map layers") for i, t in enumerate(said)]
+    warnings = live["warnings"] + [{"code": "partly_sample", "message": "Flood risk and drought are still sample values."}]
+    return {"data": data, "warnings": warnings,
+            "provenance": live["provenance"] + [datasource.sample_provenance("Sample flood risk and drought")]}
 
 
 def _eu_climate(lat: float, lon: float) -> Optional[dict]:
